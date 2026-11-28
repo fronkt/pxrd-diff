@@ -6,3 +6,11 @@
 2026-11-28T04:25:54Z p19_null_s0 done Total: sample=3338.0s  select=0.0s  refine=0.0s  diffcsp 0.412
 2026-11-28T04:25:54Z G3: {"match_rate_diffcsp":0.412,"bar":0.45,"pass":false,"published_diffcsp_1sample":0.5149}
 2026-11-28T04:25:54Z RUN_DONE (G3 FAILED its bar; G4 not run (spec: stop and ask Frank))
+2026-11-28T04:46:01Z self-stop (G3 FAILED its bar; G4 not run (spec: stop and ask Frank); pulled=yes)
+2026-11-28T09:15:36Z start commit ff9adfc JAC  cap 6 h gpu NVIDIA L40S
+2026-11-28T09:15:36Z A5: G3 below its bar (0.412 < 0.45); G4 runs anyway: A5 Frank 2026-11-28 (G4 on the Phase 19 checkpoint although G3 missed its bar)
+2026-11-28T09:15:36Z p19_null_s1 start
+2026-11-28T10:12:42Z p19_null_s1 done Total: sample=3321.5s  select=0.0s  refine=0.0s  diffcsp 0.423
+2026-11-28T10:12:42Z p19_null_s2 start
+2026-11-28T11:09:56Z p19_null_s2 done Total: sample=3333.8s  select=0.0s  refine=0.0s  diffcsp 0.391
+2026-11-28T11:09:56Z RUN_DONE (G4 done, 0 failed arms)

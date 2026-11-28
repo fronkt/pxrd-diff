@@ -1,0 +1,73 @@
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Loaded checkpoint: step=100000, d_model=384, predict_x0=False, lat_head=Aux, sg_head=False
+Phase 19: Niggli-reduced cells (checkpoint trained with niggli); supplied indexer cells are reduced too
+Model family csp: PC sampler, 1000 levels, step_lr=1e-05, null_pattern=True
+Aux-head lattice MAE vs true (a,b,c in Å, α,β,γ in °):
+  a=0.596  b=0.640  c=1.134  α=8.32  β=6.61  γ=8.20
+Aux-head lattice validity: 1000/1000 (100.0%)
+Sampling 1000 structures in chunks of 50 (20 chunks, 50 DDIM steps)
+  chunk 2/20 done (sample=334.2s  select=0.0s  refine=0.0s)
+  chunk 4/20 done (sample=670.4s  select=0.0s  refine=0.0s)
+  chunk 6/20 done (sample=1002.5s  select=0.0s  refine=0.0s)
+  chunk 8/20 done (sample=1334.4s  select=0.0s  refine=0.0s)
+  chunk 10/20 done (sample=1666.3s  select=0.0s  refine=0.0s)
+  chunk 12/20 done (sample=1998.2s  select=0.0s  refine=0.0s)
+  chunk 14/20 done (sample=2333.6s  select=0.0s  refine=0.0s)
+  chunk 16/20 done (sample=2667.2s  select=0.0s  refine=0.0s)
+  chunk 18/20 done (sample=3001.1s  select=0.0s  refine=0.0s)
+  chunk 20/20 done (sample=3333.8s  select=0.0s  refine=0.0s)
+Total: sample=3333.8s  select=0.0s  refine=0.0s
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+        mp-10009  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=12.825  pearson=0.039  all=N
+      mp-1218989  comp=Y  sg@0.1=Y  rmsd=0.018  rwp=14.705  pearson=0.045  all=Y
+      mp-1225695  comp=Y  sg@0.1=N  rmsd=0.156  rwp=28.240  pearson=0.018  all=N
+      mp-1220884  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=9.278  pearson=0.377  all=N
+      mp-1224266  comp=Y  sg@0.1=N  rmsd=0.015  rwp=9.379  pearson=0.051  all=N
+      mp-1002572  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=30.708  pearson=-0.016  all=N
+       mp-626680  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=24.395  pearson=-0.020  all=N
+      mp-1228956  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=18.175  pearson=0.050  all=N
+      mp-1219335  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=5.038  pearson=0.442  all=N
+      mp-1219027  comp=Y  sg@0.1=Y  rmsd=0.014  rwp=7.137  pearson=0.469  all=Y
+       mp-867922  comp=Y  sg@0.1=Y  rmsd=0.000  rwp=2.652  pearson=0.861  all=Y
+         mp-4073  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=13.366  pearson=0.045  all=N
+        mp-11131  comp=Y  sg@0.1=N  rmsd=0.136  rwp=8.191  pearson=0.089  all=N
+      mp-1215627  comp=Y  sg@0.1=Y  rmsd=0.007  rwp=14.229  pearson=0.143  all=Y
+      mp-1223834  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=19.276  pearson=-0.014  all=N
+      mp-1516449  comp=Y  sg@0.1=Y  rmsd=0.002  rwp=4.442  pearson=0.655  all=Y
+      mp-1225183  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=33.262  pearson=0.032  all=N
+      mp-1094830  comp=Y  sg@0.1=Y  rmsd=0.008  rwp=19.107  pearson=0.222  all=Y
+       mp-849335  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=17.912  pearson=0.006  all=N
+       mp-758558  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=12.342  pearson=-0.021  all=N
+      mp-1207672  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=29.449  pearson=-0.018  all=N
+         mp-2452  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=22.632  pearson=-0.018  all=N
+        mp-12398  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=23.319  pearson=0.261  all=N
+      mp-1101094  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=11.864  pearson=0.274  all=N
+      mp-1218090  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=27.400  pearson=0.064  all=N
+       mp-972370  comp=Y  sg@0.1=Y  rmsd=0.000  rwp=0.798  pearson=0.947  all=Y
+      mp-1224851  comp=Y  sg@0.1=Y  rmsd=  NaN  rwp=6.644  pearson=0.706  all=N
+      mp-1222864  comp=Y  sg@0.1=Y  rmsd=0.019  rwp=7.271  pearson=0.747  all=Y
+      mp-1189226  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=20.735  pearson=-0.016  all=N
+      mp-1225753  comp=Y  sg@0.1=Y  rmsd=0.023  rwp=5.500  pearson=0.373  all=Y
+spglib: ssm_get_exact_positions failed.
+spglib: get_bravais_exact_positions_and_lattice failed.
+Wrote per-sample flags to paper/phase19_results/p19_null_s2.per_sample.jsonl.tmp
+Wrote 1000 predicted structures to paper/phase19_results/p19_null_s2.structs.jsonl
+
+--- Aggregate Metrics ---
+                               n: 1000
+          composition_match_rate: 1.0000
+                       rmsd_mean: 0.0110
+                     rmsd_median: 0.0021
+   match_rate (StructureMatcher): 0.3300
+                        rwp_mean: 15.4073
+                    pearson_mean: 0.1754
+            headline_all_correct: 0.3060
+                   sg_match@0.01: 0.0880
+                   sg_match@0.05: 0.3140
+                    sg_match@0.1: 0.3320
+                    sg_match@0.2: 0.3500
+                   n_unbuildable: 0
+
+Wrote aggregate metrics to paper/phase19_results/p19_null_s2.json
