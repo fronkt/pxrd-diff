@@ -1,0 +1,7 @@
+2026-11-28T09:15:36Z start commit ff9adfc JAC  cap 21 h gpu NVIDIA L40S
+2026-11-28T09:15:36Z A5: G3 below its bar (0.412 < 0.45); G4 runs anyway: A5 Frank 2026-11-28 (G4 on the Phase 19 checkpoint although G3 missed its bar)
+2026-11-28T09:15:36Z p19_indexer_s0 start
+2026-11-28T17:12:09Z p19_indexer_s0 done Total: sample=28501.3s  select=2.4s  refine=0.0s  diffcsp 0.277
+2026-11-28T17:12:09Z p19_indexer_unknown_s0 start
+2026-11-29T01:08:40Z p19_indexer_unknown_s0 done Total: sample=28499.3s  select=2.3s  refine=0.0s  diffcsp 0.255
+2026-11-29T01:08:40Z RUN_DONE (G4 done, 0 failed arms)
