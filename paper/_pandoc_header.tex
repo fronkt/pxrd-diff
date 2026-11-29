@@ -41,7 +41,27 @@
 % --- sub/superscripts ---
 \newunicodechar{₀}{\ensuremath{_0}}
 \newunicodechar{₁}{\ensuremath{_1}}
+\newunicodechar{₂}{\ensuremath{_2}}
+\newunicodechar{₃}{\ensuremath{_3}}
+\newunicodechar{⁰}{\ensuremath{^0}}
+\newunicodechar{¹}{\ensuremath{^1}}
 \newunicodechar{²}{\ensuremath{^2}}
+\newunicodechar{³}{\ensuremath{^3}}
 \newunicodechar{⁴}{\ensuremath{^4}}
+\newunicodechar{⁵}{\ensuremath{^5}}
+\newunicodechar{⁶}{\ensuremath{^6}}
+\newunicodechar{⁷}{\ensuremath{^7}}
 \newunicodechar{⁸}{\ensuremath{^8}}
+\newunicodechar{⁹}{\ensuremath{^9}}
 \newunicodechar{⁻}{\ensuremath{^-}}
+
+% --- figure captions in paper.md carry their own "Figure N." text ---
+\usepackage{caption}
+\captionsetup[figure]{labelformat=empty}
+
+% --- tables: small type and tighter column gaps so the wide tables fit ---
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small\setlength{\tabcolsep}{4pt}}
+
+% --- long unbreakable tokens (DOIs, code paths): extra stretch only for paragraphs that would overflow ---
+\setlength{\emergencystretch}{8em}

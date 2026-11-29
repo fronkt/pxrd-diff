@@ -110,10 +110,30 @@
 % --- sub/superscripts ---
 \newunicodechar{₀}{\ensuremath{_0}}
 \newunicodechar{₁}{\ensuremath{_1}}
+\newunicodechar{₂}{\ensuremath{_2}}
+\newunicodechar{₃}{\ensuremath{_3}}
+\newunicodechar{⁰}{\ensuremath{^0}}
+\newunicodechar{¹}{\ensuremath{^1}}
 \newunicodechar{²}{\ensuremath{^2}}
+\newunicodechar{³}{\ensuremath{^3}}
 \newunicodechar{⁴}{\ensuremath{^4}}
+\newunicodechar{⁵}{\ensuremath{^5}}
+\newunicodechar{⁶}{\ensuremath{^6}}
+\newunicodechar{⁷}{\ensuremath{^7}}
 \newunicodechar{⁸}{\ensuremath{^8}}
+\newunicodechar{⁹}{\ensuremath{^9}}
 \newunicodechar{⁻}{\ensuremath{^-}}
+
+% --- figure captions in paper.md carry their own "Figure N." text ---
+\usepackage{caption}
+\captionsetup[figure]{labelformat=empty}
+
+% --- tables: small type and tighter column gaps so the wide tables fit ---
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small\setlength{\tabcolsep}{4pt}}
+
+% --- long unbreakable tokens (DOIs, code paths): extra stretch only for paragraphs that would overflow ---
+\setlength{\emergencystretch}{8em}
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
@@ -143,47 +163,48 @@ frankyc11223@gmail.com
 \emph{Manuscript type: Research Paper (Journal of Applied
 Crystallography).}
 
-\textbf{Synopsis:} A deliberately small conditional diffusion model for
-powder-diffraction structure inversion is used as a diagnostic
-instrument: a true-lattice oracle lifts its match rate from 1.9 to 5.5
-\%, while a controlled ablation shows that restoring absolute peak
-positions to the auxiliary lattice head reduces the cell error by at
-most 13 \% and closes none of that gap. A classical autoindexer serves
-as a control, three external models are re-scored on one harness, and a
-review-prompted code audit corrects three implementation errors.
+\textbf{Synopsis:} A periodic conditional diffusion model is used to
+locate where powder-diffraction structure inversion fails. Given the
+true unit cell it matches 79.8 \% of 1000 MP-20 test structures;
+generating the cell from the pattern gives 40.9 \%, a classically
+indexed cell 41.4 \%, and the same model with no pattern 34.6 \%. Two
+failed pre-registered checks and the code defects found in review are
+reported.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{Abstract}\label{abstract}
 
 Inverting a one-dimensional powder X-ray diffraction (PXRD) pattern to a
-crystal structure remains an open problem. This paper is a diagnostic
-study. PXRD-Diff, a 3.7 M-parameter conditional diffusion model trained
-on the MP-20 split of the CDVAE benchmark, is kept deliberately small so
-that its failures are visible; it is not proposed as a competitive tool.
-On one pymatgen StructureMatcher harness, DiffractGPT, PXRDnet and
-deCIFer reach 18.9, 30.0 and 73.8 \% match; PXRD-Diff reaches 1.9 \%.
-The central finding is a paired oracle gap that replicates across
-checkpoints and seeds: a true-lattice oracle lifts match to 5.5 \% (n =
-1000, three sampling seeds on one trained checkpoint; 95 \% Wilson
-interval {[}4.7, 6.4{]}) against 1.9 \% {[}1.5, 2.5{]} for the learned
-lattice (paired McNemar p = 3 × 10⁻¹⁸), and pattern agreement falls
-tenfold once the cell-length error reaches \textasciitilde0.4 Å. The
-encoder's auxiliary head fits the lattice to a 0.007 normalised training
-loss yet leaves a 1.1--1.3 Å test error, and a controlled ablation on
-the frozen encoder shows that handing it absolute peak positions, by
-position-aware pooling or explicit d-spacings, reduces that error by at
-most 13 \% and recovers no more structures end to end. The submitted
-reading that global pooling discards the d-spacings is withdrawn (§5.6).
-A classical autoindexer given the true crystal system reaches 1.6 \%
-{[}1.2, 2.1{]} (1.4 \% without it) and is not distinguishable from the
-learned head (p = 0.35). A code audit prompted by review corrected three
-implementation errors; retraining with them raised the learned head from
-0 to 1.9 \% and removed the indexer's lead of the submitted version.
+crystal structure remains an open problem. This paper uses a conditional
+diffusion model, PXRD-Diff, to measure where the inversion fails rather
+than to compete with larger systems. Review of the released code showed
+that the coordinate model of the earlier versions never learned; it is
+replaced here by a periodic denoiser in the style of DiffCSP (14.9 M
+parameters, Niggli-reduced MP-20 cells), and every number of the earlier
+versions is superseded. On 1000 MP-20 test structures at three sampling
+seeds of one trained model, with 20 samples per pattern selected by
+simulated-pattern agreement and no refinement, the match rate is 79.8 \%
+{[}78.4, 81.2{]} with the true cell, 40.9 \% {[}39.2, 42.7{]} when the
+cell is generated with the coordinates, 41.4 \% {[}39.6, 43.1{]} when a
+classical autoindexer supplied with the true crystal system provides it
+(37.7 \% without the crystal system), and 34.6 \% {[}32.9, 36.3{]} when
+the pattern is withheld. The pattern, through conditioning and sample
+selection, therefore adds 6.3 points over the unit-cell contents alone
+(paired McNemar p = 3 × 10⁻¹³), and the cell accounts for a 39-point gap
+(1189 structure-seeds gained with the true cell, 21 lost). A
+pre-registered check failed: without the pattern the model reaches 41.2
+\% under DiffCSP's matching tolerances, below the 45 \% bar and
+DiffCSP's 51.5 \%, with generated cells behind about 80 \% of its
+misses, so every pattern-conditioned number is read against the model's
+own null arm. An indexer-arm defect present in all versions, a
+conventional cell handed to the model with the primitive cell's atoms,
+is corrected. On the same harness deCIFer, PXRDnet and DiffractGPT reach
+73.8, 30.0 and 18.9 \%.
 
 \textbf{Keywords:} powder diffraction; autoindexing; crystal structure
 determination; conditional diffusion models; machine learning;
-differentiable simulation; reproducibility
+reproducibility
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -192,103 +213,84 @@ differentiable simulation; reproducibility
 PXRD is the most common structural-characterisation measurement in
 solid-state chemistry. The forward problem is solved by 1920s
 structure-factor physics and a one-line \texttt{pymatgen} call. The
-inverse is brutal: symmetry-equivalent structures produce identical
-Bragg reflections, intensities are orientation-averaged, and the 3D→1D
-reduction destroys atom labelling. The traditional indexing → Pawley/Le
+inverse is hard: symmetry-equivalent structures produce identical Bragg
+reflections, intensities are orientation-averaged, and the 3D → 1D
+reduction destroys atom labelling. The classical indexing → Pawley/Le
 Bail → Rietveld pipeline needs a trained crystallographer and a starting
 model good enough to converge; for the long tail of new materials,
 structures stay unsolved.
 
-Three recent generative approaches (DiffractGPT: Choudhary, 2025;
-Crystalyze: Riesel \emph{et al.}, 2024; PXRDnet: Guo \emph{et al.},
-2025) argue neural networks can shortcut this pipeline. They report
-match rates in the tens of percent, but under mutually incompatible
-evaluation protocols, and failure modes are seldom catalogued. A
-practitioner cannot easily form a calibrated expectation of \emph{what
-is hard} about PXRD inversion.
+Recent generative approaches (DiffractGPT: Choudhary, 2025; Crystalyze:
+Riesel \emph{et al.}, 2024; PXRDnet: Guo \emph{et al.}, 2025; deCIFer:
+Johansen \emph{et al.}, 2025) argue that neural networks can shortcut
+this pipeline. They report match rates from tens of percent upwards,
+under mutually incompatible evaluation protocols, and their failure
+modes are seldom catalogued. A practitioner cannot easily form a
+calibrated expectation of \emph{what is hard} about PXRD inversion.
 
-We build a small reproducible conditional diffusion model
-(\textbf{PXRD-Diff}) and use it as a diagnostic instrument. Its size is
-a design choice: a 3.7 M-parameter model exposes a lattice-recovery
-failure that the larger systems of Table 3 evidently do not share,
-whether through capacity, architecture, training data or inference
-compute (not separated here). It is not proposed as an alternative to
-the larger systems it is compared with. Contributions:
+We build a reproducible conditional diffusion model (\textbf{PXRD-Diff})
+and use it as a measuring instrument. Its decisive feature is that one
+trained network runs in four modes that differ only in where the unit
+cell comes from: generated jointly with the coordinates from the
+pattern, supplied by a classical autoindexer, supplied as the true cell,
+or generated with no pattern at all. Comparing the modes on the same
+structures, with paired tests, separates the contribution of the cell
+from that of the coordinates and from that of the pattern. This revision
+rebuilds the model after review found that the coordinate channel of the
+earlier versions never trained (Section 5.5(h)). Contributions:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{A small, fully released baseline.} 3.7 M parameters, trains on
-  a single RTX 5090 in \textasciitilde1.9 h on the MP-20 split of the
-  CDVAE benchmark (Crystal Diffusion Variational Autoencoder; Xie
-  \emph{et al.}, 2022). A PyTorch port of the \texttt{pymatgen}
-  structure-factor calculation, differentiable with respect to
-  coordinates and lattice, supplies an auxiliary pattern-matching loss.
-  The port introduces no new physics (§3.3).
+  \textbf{A released periodic baseline.} A DiffCSP-style denoiser on
+  fractional-coordinate Fourier features with pattern cross-attention,
+  14.9 M parameters, trained for 100 000 steps on Niggli-reduced MP-20
+  cells (about 23 GPU-hours), with a differentiable port of the
+  \texttt{pymatgen} structure-factor calculation used to select among
+  samples (Sections 3.2--3.5).
 \item
-  \textbf{Lattice-recovery bottleneck diagnosis (the primary
-  contribution).} A true-lattice oracle lifts match to \textbf{5.5 \%}
-  at n = 1000 (three sampling seeds on one trained checkpoint; Wilson 95
-  \% CI {[}4.7, 6.4{]}) from 1.9 \% {[}1.5, 2.5{]} for the learned head
-  (paired McNemar p = 3 × 10⁻¹⁸), and a perturbation study (§5.5) shows
-  that recovery is not graceful: pattern agreement falls tenfold by
-  \textasciitilde0.4 Å of cell-length error, so \textasciitilde0.5 Å is
-  used as a working tolerance. The encoder's auxiliary head reaches a
-  0.007 \emph{normalised} training loss, yet its lattice recovers only
-  1.2 \% end to end, a 1.1 Å error well above that tolerance (§5.6). A
-  controlled pooling ablation (§5.6) finds that neither position-aware
-  pooling nor explicit peak-position features reduce the error by more
-  than 13 \% or recover more structures end to end, so the
-  best-supported reading, offered as a hypothesis, is the regression
-  formulation rather than the pooled encoding. The 5.5 \% oracle ceiling
-  shows coordinates remain a co-limiter.
+  \textbf{The lattice-recovery bottleneck (the primary result).} With
+  the true cell the model matches 79.8 \% of 3000 structure-seeds;
+  generating the cell from the pattern gives 40.9 \%. Paired on the same
+  structure-seeds, the true cell gains 1189 and loses 21 (Section 5.2).
+  Once the cell is right the coordinates usually follow; recovering the
+  cell is the step that fails.
 \item
-  \textbf{A classical control.} A Q-space autoindexer, supplied with the
-  true crystal system, replaces the learned lattice head at sampling
-  time and reaches 1.6 \% {[}1.2, 2.1{]}. With the submitted checkpoint
-  the learned head recovered nothing and the indexer's lead was
-  significant (27 fixed, 0 broken); with the checkpoint retrained under
-  the corrected loss the two tie at three seeds (42 fixed, 52 broken, p
-  = 0.35), the indexer fixing hexagonal and tetragonal structures and
-  the learned head cubic ones, a post-hoc per-system split (§5.2). This
-  is a sanity check on the diagnosis, not a method: a fifty-year-old
-  algorithm given extra prior information is expected to match or beat
-  the learned head. Without the crystal system the indexer indexes 43.4
-  \% of cells against 48.8 \% and recovers 1.4 \% {[}1.0, 1.9{]}
-  downstream (§3.5).
+  \textbf{What the pattern adds.} The null-pattern mode,
+  crystal-structure prediction from the cell contents alone, matches
+  34.6 \%. The pattern, through conditioning and through the selection
+  among 20 samples together, lifts the generated-cell mode by 6.3 points
+  (436 gained, 246 lost). The lift is concentrated in high-symmetry
+  structures (cubic 75.4 → 94.0 \%), and for monoclinic and triclinic
+  structures the pattern-conditioned mode matches fewer than the
+  null-pattern mode, a post-hoc split (Section 5.2).
 \item
-  \textbf{Four-item failure catalogue.} Top-K Debye rerank,
-  Debye-gradient guidance of the sampler, Wyckoff-letter embeddings and
-  a distance-matrix aux loss did not improve match rate under the
-  conditions tested: the two Debye-based interventions ran with the
-  submitted simulator and were not rerun (§5.4, §5.7), and the Wyckoff
-  and distance-loss runs are single-seed comparisons against a baseline
-  later shown to be a high draw (§7). The robust signal is the
-  order-of-magnitude lattice-loss destabilisation under the Wyckoff
-  embedding, which is read narrowly: the embedding carried a label, not
-  a constraint (§5.4). The gradient-guidance failure agrees with
-  independent work showing the PXRD loss landscape is too rough for
-  gradient descent (Segal \emph{et al.}, 2026).
+  \textbf{A classical control, corrected.} A Q-space autoindexer
+  supplies the cell. Its cells were handed to the model in the
+  conventional setting with the primitive cell's atoms in every earlier
+  version, so centred-lattice structures almost never matched; converted
+  to primitive cells without reference information, the indexer arm
+  reaches 41.4 \% with the crystal system given and 37.7 \% without it
+  (Sections 3.6, 5.3).
 \item
-  \textbf{Reproduced baselines and a shared harness.} DiffractGPT
-  (Mistral-7B with low-rank adaptation, LoRA), PXRDnet (CDVAE + XRD
-  encoder) and deCIFer are re-scored on our harness: \textbf{18.9 \%}
-  match (DiffractGPT, hereafter DGpt; n = 990 parseable of 1000),
-  \textbf{30.0 \%} (PXRDnet, n = 20) and \textbf{73.8 \%} (deCIFer, n =
-  298). These numbers set the scale of the diagnostic model; they are
-  not a claim of competitiveness. A candidate divergence between match
-  rate and space-group recovery across two baselines is raised in §5.3
-  and §6 as a hypothesis that the n = 20 PXRDnet sample cannot
-  establish.
+  \textbf{The prior information, measured.} The model is given the
+  unit-cell contents, which fix the number of formula units per cell;
+  from the cell volume that number is recovered for 98.4 \% of
+  structures with the true cell and 94.7 \% of whole-cell indexings
+  (Sections 3.1, 5.3).
 \item
-  \textbf{A code audit.} Review of the released code identified three
-  implementation errors: the atomic form factor was evaluated in the
-  wrong convention, the Debye loss in x₀-residual mode was evaluated on
-  the wrong tensor, and patterns the indexer could not index were
-  silently given the true lattice. A systematic text-versus-record check
-  found two further discrepancies. §5.7 reports each item, its effect on
-  every published number, and what was re-run.
+  \textbf{Shared-harness baselines.} DiffractGPT, PXRDnet and deCIFer
+  re-scored with one \texttt{StructureMatcher} harness reach 18.9, 30.0
+  and 73.8 \% (Section 5.4); they set the scale and receive different
+  priors.
+\item
+  \textbf{Pre-registered checks and a code audit.} Every stage had a
+  pass criterion fixed before it ran. Two failed and are reported: a CPU
+  overfit test of the first redesign, and the null-pattern anchor
+  against DiffCSP for both trained versions (Sections 3.7, 5.1). Section
+  5.5 lists every implementation defect found across the three review
+  rounds and its effect on the numbers.
 \end{enumerate}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -296,25 +298,26 @@ the larger systems it is compared with. Contributions:
 \section{2. Related work}\label{related-work}
 
 \textbf{Diffusion for crystals.} CDVAE (Xie \emph{et al.}, 2022)
-introduced the MP-20 protocol; DiffCSP (Jiao \emph{et al.}, 2023) used
-joint coord+lattice diffusion; MatterGen (Zeni \emph{et al.}, 2025)
-scaled to millions of structures. PXRD-Diff borrows DiffCSP's joint
-diffusion, restricted to the conditional setting where a 1D pattern
-conditions generation.
+introduced the MP-20 protocol; DiffCSP (Jiao \emph{et al.}, 2023)
+diffuses fractional coordinates on the torus jointly with the lattice
+for crystal-structure prediction from the cell contents; MatterGen (Zeni
+\emph{et al.}, 2025) scaled generation to millions of structures.
+PXRD-Diff adopts DiffCSP's coordinate diffusion, message passing and
+predictor-corrector sampler and adds a PXRD condition. Its null-pattern
+mode is DiffCSP's task, which gives the implementation an external
+anchor (Section 5.1).
 
 \textbf{Neural PXRD inversion.} DiffractGPT (Choudhary, 2025) is a
 fine-tuned Mistral-7B that decodes peak list + formula →
 Crystallographic Information File (CIF) tokens. Crystalyze (Riesel
 \emph{et al.}, 2024) uses CDVAE conditioned on an XRD transformer
 encoder with post-hoc symmetry filtering. PXRDnet (Guo \emph{et al.},
-2025) is a CDVAE variant with \emph{iterative latent-space gradient
-guidance} (\textasciitilde3.5 M decoder ops/material). deCIFer (Johansen
-\emph{et al.}, 2025) is a concurrent autoregressive-language-model
-approach that, like DiffractGPT, emits CIF tokens. All four are larger
-than PXRD-Diff and report results under bespoke evaluation pipelines;
-§5.3 re-scores DiffractGPT, PXRDnet, and deCIFer on a single shared
-\texttt{StructureMatcher} harness. Crystalyze's checkpoint download link
-is ``not yet active'' (verified 2026-06-01).
+2025) is a CDVAE variant with iterative latent-space gradient guidance.
+deCIFer (Johansen \emph{et al.}, 2025) is an autoregressive language
+model that, like DiffractGPT, emits CIF tokens. Section 5.4 re-scores
+DiffractGPT, PXRDnet and deCIFer on one shared \texttt{StructureMatcher}
+harness. Crystalyze's checkpoint download link is ``not yet active''
+(verified 2026-06-01).
 
 \textbf{Where the unit cell comes from.} Recent approaches differ in
 whether the unit cell is generated jointly with the coordinates or
@@ -327,48 +330,35 @@ metal--organic-framework benchmarks. Parackal \emph{et al.} (2024)
 enumerate symmetry-confined Wyckoff arrangements and rank them with a
 learned energy model before fitting the pattern. XRDSol (Yu \emph{et
 al.}, 2026) denoises coordinates with an equivariant diffusion model
-conditioned on the pattern, and takes the stoichiometry and the unit
-cell as inputs. That last design choice is the one this paper examines
-from the other side: XRDSol assumes an indexed cell, and the cell is
-exactly what our learned head fails to recover. Chitturi \emph{et al.}
-(2021) regress lattice parameters from simulated patterns with a
-convolutional network and analyse how impurities, noise and broadening
-degrade the prediction, a diagnostic aim close to ours. None is
-reproduced here; they place PXRD-Diff, a diagnostic instrument rather
-than a competing solver, within the range of current designs.
+conditioned on the pattern and takes the stoichiometry and the unit cell
+as inputs. That design assumes an indexed cell; our comparison measures
+how much that assumption is worth. Chitturi \emph{et al.} (2021) regress
+lattice parameters from simulated patterns with a convolutional network
+and analyse how impurities, noise and broadening degrade the prediction,
+a diagnostic aim close to ours. None is reproduced here.
 
 \textbf{Classical structure solution from powder data.} Recovering a
 unit cell from peak positions is a solved sub-problem with a fifty-year
 toolchain: ITO, TREOR (Werner \emph{et al.}, 1985) and DICVOL (Boultif
 \& Louër, 2004), ranking solutions with the de Wolff (1968) figure of
 merit M20, index high-symmetry powder patterns in CPU milliseconds, with
-the difficulty concentrated in low-symmetry (monoclinic and triclinic)
-cells. Indexing is only the first stage of classical structure solution.
-Once the cell and space group are fixed, direct-space search, simulated
-annealing and charge flipping complete the structure, as implemented in
-programs such as FOX (Favre-Nicolin \& Černý, 2002) and EXPO (Cuocci
-\emph{et al.}, 2022). §3.5 reuses only the indexing stage, as a control
-for the learned lattice head. The indexer is given the true crystal
-system, which classical practice must itself infer; §3.5 also reports
-the run without it. §5.2 and §5.5 show the resulting lift tracks the
-symmetry-dependent accuracy classical indexers have always had.
+the difficulty concentrated in monoclinic and triclinic cells. Indexing
+is the first stage of classical structure solution; once the cell and
+space group are fixed, direct-space search, simulated annealing and
+charge flipping complete the structure, as in FOX (Favre-Nicolin \&
+Černý, 2002) and EXPO (Cuocci \emph{et al.}, 2022). Section 3.6 reuses
+only the indexing stage, as a control for the learned cell.
 
 \textbf{Differentiable physics.} Scattering-pattern losses date to
-Rietveld. The module used here is a PyTorch port of the
+Rietveld. The simulator used here is a PyTorch port of the
 \texttt{pymatgen} structure-factor computation, differentiable with
-respect to coordinates and lattice so that it can serve as a
-diffusion-training loss term; it adds no physics beyond that computation
-(§3.3). Concurrent generative-inversion work conditions on
-differentiable spectral targets for amorphous and nanostructured systems
-(Guo \& Schwalbe-Koda, 2026). Relevant to our negative results, Segal
-\emph{et al.} (2026) show the powder-XRD similarity loss landscape is
-``too rough for gradient descent'', independent evidence for why our
-sampling-time Debye-gradient guidance fails (§5.4).
-
-\textbf{Equivariance.} Not strictly E(3)-equivariant: we use
-periodic-distance RBFs (SchNet-style; Schütt \emph{et al.}, 2017). A
-frozen MACE (Batatia \emph{et al.}, 2022) encoder showed no measurable
-benefit at MP-20 scale in pilots and was deferred.
+respect to coordinates and lattice; it adds no physics beyond that
+computation (Section 3.5). Concurrent generative-inversion work
+conditions on differentiable spectral targets for amorphous and
+nanostructured systems (Guo \& Schwalbe-Koda, 2026). Segal \emph{et al.}
+(2026) show that the powder-XRD similarity landscape is too rough for
+gradient descent, consistent with the failure of the coordinate
+refinement that the earlier versions applied (Section 5.5(i)).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -380,126 +370,210 @@ Let \(\mathcal{C} = (\mathbf{F}, \mathbf{Z}, \mathbf{L})\) denote a
 crystal structure with fractional coordinates
 \(\mathbf{F} \in [0,1)^{N \times 3}\), atomic numbers
 \(\mathbf{Z} \in \{1,\ldots,100\}^N\), and a \(3 \times 3\) lattice
-matrix \(\mathbf{L}\) parameterised by
-\((a,b,c,\alpha,\beta,\gamma) \in \mathbb{R}^6\). Let
-\(\mathbf{p}(\mathcal{C}) \in \mathbb{R}^{4251}\) be the simulated Cu Kα
-PXRD pattern on a fixed 2θ grid from 5° to 90° at 0.02° resolution,
-normalised to maximum intensity 1.
+matrix \(\mathbf{L}\) parameterised by \((a,b,c,\alpha,\beta,\gamma)\).
+Let \(\mathbf{p}(\mathcal{C}) \in \mathbb{R}^{4251}\) be the simulated
+Cu Kα PXRD pattern on a fixed 2θ grid from 5° to 90° at 0.02°
+resolution, normalised to maximum intensity 1.
 
-We are given \(\mathbf{p}\) and \(\mathbf{Z}\) at test time, and we wish
-to sample
+We are given \(\mathbf{p}\) and \(\mathbf{Z}\) at test time and sample
 \((\mathbf{F}, \mathbf{L}) \sim p(\,\cdot\, | \mathbf{p}, \mathbf{Z})\).
-Note that the composition \(\mathbf{Z}\) being known is a meaningful
-simplification (in practice one usually knows the chemistry from
-synthesis), but it is consistent with prior work on the same task.
+\(\mathbf{Z}\) lists the species of every atom in the reference cell, so
+it fixes the unit-cell contents: the composition \emph{and} the number
+of formula units per cell, \(Z_\text{f}\). The submitted text called
+this ``the composition'', which understated it. Classical structure
+solution knows the chemistry from synthesis but learns \(Z_\text{f}\)
+only after indexing, from the cell volume and an estimate of the
+density. The same unit-cell contents condition the
+crystal-structure-prediction setting of DiffCSP (Jiao \emph{et al.},
+2023) and the composition prompt of deCIFer; DiffractGPT receives the
+reduced formula and PXRDnet neither (Section 5.4).
 
-\subsection{3.2 Architecture overview}\label{architecture-overview}
+\textbf{How much the cell contents add.} We measured how well
+\(Z_\text{f}\) can be recovered the classical way. Per-element atomic
+volumes were fitted by non-negative least squares on the 27 136 training
+cells (median volume error 6.6 \%). For each test structure,
+\(Z_\text{f}\) was taken as the integer whose predicted volume lies
+closest, in log ratio, to the cell volume
+(\texttt{analysis/z\_from\_volume.py}). From the true cell volume this
+recovers \(Z_\text{f}\) for 98.4 \% of the 1000 test structures, against
+55.2 \% for always guessing \(Z_\text{f} = 1\). From the cells indexed
+with the crystal system given (Section 3.6), 620 of the 961 indexed
+cells hold a whole number of formula units, and \(Z_\text{f}\) is
+recovered for 94.7 \% of those. Section 5.3 carries this through to the
+match rate.
 
-PXRD-Diff has three trained components: a PXRD encoder, a denoiser, and
-a small auxiliary lattice head used only during training.
+\subsection{3.2 Model}\label{model}
 
-\textbf{PXRD encoder.} A 1D ResNet of four blocks (channels
-\(64 \to 128 \to 256 \to 256\), stride-2 downsampling, GroupNorm, SiLU)
-ingesting the standardised pattern. We expose two outputs: a global
-pooled vector \(\mathbf{g} \in \mathbb{R}^{256}\) and a multi-resolution
-feature map \(\mathbf{F}_{\text{pxrd}} \in \mathbb{R}^{L \times 256}\)
-obtained by 1×1-projecting each block output to \(d_\text{model}\) and
-concatenating along the spatial axis. \emph{The multi-resolution map is
-critical.} In an early run (referred to as \texttt{gpu\_v4} in our logs)
-we conditioned the denoiser on \(\mathbf{g}\) only via additive
-broadcast, and the coordinate loss never moved off the random baseline
-of 3.0; the auxiliary head told us the encoder was learning useful
-features (its loss dropped from 0.99 to 0.007), but the
-\texttt{AdaptiveAvgPool1d(1)} collapse destroyed all spectral structure
-before it could reach the denoiser.
+PXRD-Diff has three trained components: a PXRD encoder, a periodic
+denoiser, and an auxiliary lattice regressor. This revision replaces the
+denoiser and the coordinate diffusion of the submitted and first-revised
+versions (Section 5.5(h) gives the reason). The new design follows
+DiffCSP (Jiao \emph{et al.}, 2023) for the coordinates and the message
+passing, and adds PXRD conditioning. In total the model has 14.9 M
+parameters (encoder 1.20 M, denoiser 13.52 M, regressor 0.15 M).
 
-\textbf{Denoiser.} A periodic-distance message-passing network with
-\(L = 3\) layers and \(d_\text{model} = 256\). Atom embeddings
-\(\mathbf{h}_i^{(0)} = \text{Emb}(\mathbf{Z}_i) + W_\text{coord}\mathbf{F}_i^{(t)}\)
-are updated by alternating (i) message passing over RBF-encoded periodic
-Cartesian distances under minimum-image convention, with timestep FiLM
-conditioning, and (ii) cross-attention from atoms (queries) to
-multi-resolution PXRD features (keys/values). Two output heads predict
-per-atom coordinate noise
-\(\boldsymbol{\epsilon}_F \in \mathbb{R}^{N \times 3}\) and lattice
-noise \(\boldsymbol{\epsilon}_L \in \mathbb{R}^6\). The lattice head is
-a small multilayer perceptron (MLP) applied to
-\([\,\bar{\mathbf{h}}\,;\, \mathbf{g}\,;\, W_\text{lat}\boldsymbol{\ell}^{(t)}\,;\, \mathbf{t}_\text{cond}\,]\):
-that is, the pooled atom features, the global PXRD embedding, \textbf{a
-projection of the noisy lattice itself}, and the timestep encoding (see
-§3.4).
+\textbf{PXRD encoder.} A 1D ResNet: a stride-2 stem convolution and four
+residual blocks (channels 64 → 128 → 256 → 256, stride-2 downsampling
+where the width changes, GroupNorm, SiLU), applied to the standardised
+pattern. It returns a global pooled vector
+\(\mathbf{g} \in \mathbb{R}^{d}\) and a multi-resolution feature map
+\(\mathbf{P} \in \mathbb{R}^{T \times d}\) obtained by projecting each
+block output to \(d = 384\) and concatenating along the 2θ axis.
 
-\textbf{Auxiliary head.} A single-hidden-layer MLP that predicts
-\((a,b,c,\alpha,\beta,\gamma)\) from \(\mathbf{g}\) alone, trained with
-an MSE loss against the (normalised) ground-truth lattice. Its purpose
-is purely diagnostic, to expose whether the encoder is learning any
-lattice-relevant representation, and its loss does not flow back into
-the denoiser. Throughout, ``learned head'' denotes the denoiser's
-lattice channel, whose sampled cell the full pipeline uses; ``auxiliary
-head'' (or ``aux head'') denotes this diagnostic regressor.
+\textbf{Denoiser.} Six message-passing layers of width \(d = 384\) in
+the style of DiffCSP's CSPNet. Each atom starts from an embedding of its
+species plus a conditioning vector that sums embeddings of the diffusion
+time, the global pattern vector \(\mathbf{g}\) and the cell (the cell
+features below, the normalised cell parameters and a flag that says
+whether the cell is being generated or supplied). Every pair of real
+atoms exchanges a message computed from the two atom states, Fourier
+features \(\sin, \cos\,(2\pi k\,\Delta f)\), \(k = 1,\ldots,128\), of
+each component of the fractional difference
+\(\Delta\mathbf{f}_{ij} = \mathbf{f}_j - \mathbf{f}_i\), and
+rotation-invariant features of the current cell (the logarithms of
+\(a, b, c\) and the cosines of \(\alpha, \beta, \gamma\)). The Fourier
+features are periodic and unchanged by a global translation, so the
+output does not depend on the arbitrary origin of the CIF or on integer
+shifts of single coordinates, and it is equivariant to atom
+permutations. There is no absolute-coordinate embedding and no Cartesian
+distance: the network never computes an interatomic distance, so the
+image-choice question of the second review (Section 5.5(g)) does not
+arise for it. Padding atoms neither send nor receive messages. Messages
+are averaged over senders, added to the atom state through an MLP, and
+modulated by FiLM from the same conditioning vector. Each layer then
+cross-attends from LayerNorm-ed atom states (queries) to LayerNorm-ed
+pattern tokens \(\mathbf{P}\) (keys and values), and adds the result to
+the residual stream. Two heads read the final atom states: a per-atom
+coordinate head, which outputs the score of the coordinate noise, and a
+lattice head on the mean atom state and the conditioning vector, which
+outputs the noise on the six normalised cell parameters.
 
-\subsection{3.3 Differentiable Bragg structure-factor
-loss}\label{differentiable-bragg-structure-factor-loss}
+\textbf{One network, several modes.} During training the cell is
+generated jointly with the coordinates for half of each batch and
+supplied clean for the other half, with the supplied-cell flag set and
+no lattice loss. The same network therefore serves the learned-cell mode
+and the given-cell modes (the oracle and the indexer, Section 3.6). For
+30 \% of each batch the pattern is replaced by a learned null pattern (a
+learned global vector, and a learned vector at every token position), so
+the same network also runs with no pattern at all. The null-pattern mode
+with a generated cell is crystal-structure prediction from the cell
+contents alone, the task DiffCSP solves; it is used here as a baseline
+for what the pattern adds and as an implementation check against DiffCSP
+(Section 3.7).
 
-This module is an engineering component, not a physical contribution. It
-is a PyTorch port of the structure-factor calculation in
-\texttt{pymatgen.analysis.diffraction.xrd.XRDCalculator}, written so
-that gradients flow to fractional coordinates and lattice. We implement
-\[
-F(hkl) = \sum_j f_j(s) \exp\!\left(-B_{\text{iso}} s^2\right) \exp\!\left[2\pi i\,(h x_j + k y_j + l z_j)\right],
-\] with the atomic form factor in the convention \texttt{pymatgen} uses
-for its tabulated coefficients, \[
-f_j(s) = Z_j - 41.78214\, s^2 \sum_{k=1}^{4} a_k \exp(-b_k s^2),
-\] where \((a_k, b_k)\) are read from
-\texttt{ATOMIC\_SCATTERING\_PARAMS}, \(Z_j\) is the atomic number,
-\(s = \sin\theta/\lambda\), and \(B_{\text{iso}} = 0.5\) Å² is a uniform
-isotropic temperature factor. The intensity at each reflection is
-\(|F(hkl)|^2\) multiplied by the standard Lorentz-polarisation
-correction. We enumerate all \((h,k,l)\) with \(|h|,|k|,|l| \le 5\)
-(1330 reflections after excluding the origin), place each on the 2θ grid
-via Bragg's law, and broadcast each reflection as a Gaussian peak with
-FWHM 0.1° to obtain a continuous, differentiable pattern on a 256-bin
-coarse grid. The module treats ideal powders only: no preferred
-orientation, peak asymmetry, instrument profile or background is
-modelled. It is a single \texttt{nn.Module}, vectorised over the batch
-dimension.
+\textbf{Auxiliary lattice regressor.} A one-hidden-layer MLP that
+predicts the six normalised cell parameters from \(\mathbf{g}\) with a
+squared-error loss. Its loss trains the encoder; its output is not used
+at sampling time.
 
-\textbf{Correction made during review.} The submitted version evaluated
-the form factor as the bare sum \(\sum_k a_k \exp(-b_k s^2)\) with the
-same coefficients, which is not the expression they were fitted for: it
-gives the wrong element weighting (for silicon \(f(0) = 5.8\) where
-\(Z = 14\)) and decays too quickly with \(s\). Both referees who
-inspected the code identified the discrepancy. The module was corrected
-and re-validated (below), and the production checkpoint was retrained
-from scratch with the corrected module and the corrected x₀-mode loss of
-§3.4 (v22, behind Tables 2, 2a and 3 and Fig. 4); §5.7(a) gives the
-accounting, and the exploratory Phase-4 rows of Table 1 were not
-retrained (§5.1).
+\subsection{3.3 Diffusion and training}\label{diffusion-and-training}
 
-\textbf{Validation.} On the first 1000 MP-20 test structures we compute
-the Pearson correlation between the differentiable pattern and the
-\texttt{pymatgen.XRDCalculator} reference, both on the 256-bin coarse
-grid (Fig. 1). With the corrected form factor the mean is 0.988 and the
-median 0.999; 98.0 \% of structures exceed 0.9. With the submitted
-version's form factor the same structures give a mean of 0.952 and a
-median of 0.969; 90.7 \% exceed 0.9. The corrected expression scores at
-least as high on every one of the 1000 structures. On the first 50
-structures the means are 0.939 (submitted form factor) and 0.974
-(corrected). The submitted version reported 0.962 on 50 structures with
-the validation script's default reflection range
-(\(|h|,|k|,|l| \le 10\)), wider than the \(\le 5\) training grid used
-above. Appendix C reproduces that value for the submitted expression
-(0.963 on the first 50, 0.960 on all 1000), gives 0.999 for the
-corrected expression at both sizes, and shows that the lower tail is a
-truncation effect of the \(\le 5\) grid on small cells rather than a
-property of the form factor. Gradients through the structure factor with
-respect to fractional coordinates were verified non-zero.
+\textbf{Coordinates.} Variance-exploding diffusion on the torus, as in
+DiffCSP:
+\(\mathbf{F}_t = \operatorname{wrap}(\mathbf{F}_0 + \sigma_t \boldsymbol{\epsilon})\),
+with \(\sigma_t\) log-uniform in \(t\) between
+\(\sigma_\text{min} = 0.005\) and \(\sigma_\text{max} = 0.5\). The
+target is the score of the wrapped normal,
+\(\nabla \log \sum_{k} \mathcal{N}(\mathbf{F}_t - \mathbf{F}_0 + k; 0, \sigma_t^2)\),
+divided by its root-mean-square value at \(\sigma_t\), so that a zero
+prediction scores 1.0 on the coordinate loss.
+
+\textbf{Cell.} A variance-preserving denoising diffusion (Ho \emph{et
+al.}, 2020) with the cosine schedule of Nichol \& Dhariwal (2021) on the
+six cell parameters, standardised by the training-set mean and standard
+deviation; the lattice head predicts the noise.
+
+\textbf{Niggli-reduced cells.} Every cell, in training, validation and
+test, is Niggli-reduced (Křivý \& Gruber, 1976) and rebuilt in the
+canonical orientation, as DiffCSP's preprocessing does
+(\texttt{get\_reduced\_structure()} followed by
+\texttt{Lattice.from\_parameters}). Fractional coordinates are
+re-expressed in the reduced cell; the atom list and the PXRD pattern,
+which does not depend on the choice of cell, are unchanged. On the 27
+136 training and 9046 test structures the reduced and stored crystals
+are identical under a tight \texttt{StructureMatcher} comparison with
+the same atoms and volume; 47.8 \% of the training cells and 47.1 \% of
+the test cells change. The stored MP-20 cell, and therefore the reduced
+cell, is primitive for 994 of the 1000 test structures. The supplied
+cells of the oracle and indexer modes are reduced the same way.
+
+\textbf{Objective and schedule.}
+\(\mathcal{L} = \mathcal{L}_\text{coord} + \mathcal{L}_\text{lat} + \mathcal{L}_\text{aux}\),
+the weighted coordinate score loss, the lattice noise loss on the
+generated-cell half of the batch, and the regressor loss. AdamW,
+learning rate \(10^{-3}\) with a 1000-step linear warm-up and cosine
+decay, weight decay \(10^{-4}\), gradient-norm clip 1.0, batch 256, 100
+000 steps, bf16 autocast, training seed 0. These settings are read from
+the arguments stored in the released checkpoint, except the weight decay
+and the gradient clip, which are fixed in the training script. The run
+trained its first 9543 steps on an NVIDIA A100 40 GB and the remainder
+on an NVIDIA L40S 48 GB, resuming from the saved checkpoint with its
+optimiser state (Section 4).
+
+\subsection{3.4 Sampling}\label{sampling}
+
+\textbf{Coordinates.} A predictor-corrector sampler over 1000 noise
+levels, as in DiffCSP: at each level a Langevin corrector step (step
+size \(10^{-5}\,(\sigma_t/\sigma_\text{min})^2\)) followed by an
+ancestral predictor step, from coordinates drawn uniformly on the torus.
+
+\textbf{Cell.} In the learned-cell mode the cell is sampled by the
+ancestral reverse step from standard normal noise, jointly with the
+coordinates, and the network sees only the current noisy cell. No
+reference cell enters: the sampler does not read the cell argument in
+this mode, so the sampled structures are the same whatever is passed,
+including an all-NaN cell (\texttt{tests/test\_csp\_model.py}). In the
+given-cell modes the cell is held at the supplied clean cell throughout,
+with the supplied-cell flag set, as in training. Sampled cell parameters
+are clipped to \((a,b,c) \in [0.5, 100]\) Å and
+\((\alpha,\beta,\gamma) \in [10^\circ, 170^\circ]\); an invalid or
+unbuildable cell is scored as a miss.
+
+\textbf{Selection, no refinement.} Each pattern receives 20 samples, and
+the one whose simulated pattern (Section 3.5) has the highest Pearson
+correlation with the input pattern is kept. The null-pattern mode, which
+has no pattern to select against, draws one sample. No post-hoc
+refinement is applied. The earlier versions refined each selected
+structure with 200 Adam steps on the fractional coordinates against the
+Debye loss (learning rate \(10^{-3}\)); applied to the unrefined
+null-pattern structures of the first redesign, that step moved the
+median structure's largest atomic displacement by 1.3 Å and halved the
+strict match rate (Section 5.5(i)), so it was removed before any Phase
+19 run.
+
+\subsection{3.5 Differentiable powder-pattern
+simulator}\label{differentiable-powder-pattern-simulator}
+
+The simulator is an engineering component, not a physical contribution:
+a PyTorch port of the structure-factor calculation in
+\texttt{pymatgen.analysis.diffraction.xrd.XRDCalculator}, differentiable
+with respect to fractional coordinates and lattice, \[
+\begin{aligned}
+F(hkl) &= \sum_j f_j(s) \exp\!\left(-B_{\text{iso}} s^2\right) \exp\!\left[2\pi i\,(h x_j + k y_j + l z_j)\right],\\
+f_j(s) &= Z_j - 41.78214\, s^2 \sum_{k=1}^{4} a_k \exp(-b_k s^2),
+\end{aligned}
+\] with \((a_k, b_k)\) from \texttt{pymatgen}'s
+\texttt{ATOMIC\_SCATTERING\_PARAMS}, \(s = \sin\theta/\lambda\) and a
+uniform \(B_{\text{iso}} = 0.5\) Å². Intensities \(|F(hkl)|^2\) carry
+the Lorentz-polarisation factor; all \((h,k,l)\) with
+\(|h|,|k|,|l| \le 5\) (1330 reflections) are placed by Bragg's law and
+broadened as Gaussians of FWHM 0.1° on a 256-bin grid. Ideal powders
+only: no preferred orientation, asymmetry, instrument profile or
+background.
+
+In this revision the simulator is used only to select among samples
+(Section 3.4); the Phase 19 model has no pattern loss. Its validation
+(Figure 1, Appendix C) is unchanged from the first revision: against
+\texttt{XRDCalculator} on the first 1000 test structures the mean
+Pearson correlation is 0.988 (median 0.999, 98.0 \% above 0.9). The
+submitted version used the wrong form-factor convention (Section
+5.5(a)).
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 1. Differentiable-simulator validation. Distribution of Pearson correlation between the PyTorch DiffPXRD module and pymatgen.XRDCalculator over the first 1000 MP-20 test structures, with the corrected form factor (mean 0.988, median 0.999) and with the form factor of the submitted version (mean 0.952, median 0.969). The corrected expression scores at least as high on every structure. The residual lower tail is a truncation effect of the \textbar h\textbar,\textbar k\textbar,\textbar l\textbar{} \textbackslash le 5 reflection range on small cells (Appendix C).}]{fig3_diffpxrd_validation.pdf}}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 1. Differentiable-simulator validation. Distribution of the Pearson correlation between the PyTorch simulator and pymatgen.XRDCalculator over the first 1000 MP-20 test structures, with the corrected form factor (mean 0.988, median 0.999) and with the form factor of the submitted version (mean 0.952, median 0.969). The corrected expression scores at least as high on every structure. The residual lower tail is a truncation effect of the \textbar h\textbar,\textbar k\textbar,\textbar l\textbar{} \textbackslash le 5 reflection range on small cells (Appendix C).}]{fig3_diffpxrd_validation.pdf}}
 \caption{\textbf{Figure 1. Differentiable-simulator validation.}
-Distribution of Pearson correlation between the PyTorch DiffPXRD module
+Distribution of the Pearson correlation between the PyTorch simulator
 and \protect\texttt{pymatgen.XRDCalculator} over the first 1000 MP-20
 test structures, with the corrected form factor (mean 0.988, median
 0.999) and with the form factor of the submitted version (mean 0.952,
@@ -509,377 +583,278 @@ structure. The residual lower tail is a truncation effect of the
 C).}\label{fig:validation}
 \end{figure}
 
-\textbf{As a loss.} During training we recover an estimate
-\(\hat{\mathbf{F}}\) of the clean coordinates from the model output (see
-§3.4), simulate
-\(\hat{\mathbf{p}} = \text{DiffPXRD}(\hat{\mathbf{F}}, \mathbf{Z}, \mathbf{L}_\text{true})\),
-and compare with the input pattern via a Pearson-correlation loss
-\(\mathcal{L}_\text{Debye} = 1 - \rho(\hat{\mathbf{p}}, \mathbf{p})\).
-We use the true lattice for this auxiliary loss because the
-differentiable simulator is more sensitive to lattice errors than to
-coordinate errors at the early stages of training, and disentangling the
-two signals proved more stable.
+\subsection{3.6 Classical indexing as a control for the learned
+cell}\label{classical-indexing-as-a-control-for-the-learned-cell}
 
-\subsection{3.4 Training objective}\label{training-objective}
+A powder pattern fixes the cell through the peak positions, and
+classical autoindexing recovers it by assigning Miller indices to the
+observed lines. We implement a from-scratch Q-space autoindexer. It
+takes the same simulated pattern the encoder receives and, in its main
+mode, the true crystal system of the target structure as a Bravais code,
+and returns a cell \((a, b, c, \alpha, \beta, \gamma)\). Peak picking
+uses a 1D local-maximum filter with a relative-intensity floor; the
+candidate Q-vector is fitted by least squares to the de Wolff dichotomy
+parameter form for each lattice type. The crystal system is prior
+information beyond the unit-cell contents that the learned cell
+receives, so the given-system indexer is an optimistic control rather
+than a fair competitor; the unknown-system run below removes it.
 
-We use a variance-preserving stochastic differential equation (VP-SDE)
-with cosine schedule (Nichol \& Dhariwal, 2021) for both channels: \[
-\bar{\alpha}(t) = \cos^2\!\left(\frac{\pi}{2} \cdot \frac{t + s}{1 + s}\right),\quad s = 0.008,\quad t \in [0,1].
-\] Coordinates are diffused on the flat torus \(\mathbb{T}^3\) by
-wrapping the noisy sample to \([0,1)^3\); the loss is computed on the
-periodic difference
-\((\hat{\mathbf{F}} - \mathbf{F} + 0.5) \bmod 1 - 0.5\). Lattice
-parameters are diffused in \(\mathbb{R}^6\) after standardisation by the
-train-set mean and standard deviation.
+\textbf{Accuracy (n = 1000 MP-20 test).} With the system given (Figure
+2): 48.8 \% strict cell match, 1.45 Å mean absolute error (MAE) in cell
+length. Per crystal system: cubic 52.9 \% / 1.14 Å, tetragonal 52.8 \% /
+0.96 Å, hexagonal 77.9 \% / 0.53 Å, orthorhombic 59.8 \% / 0.96 Å,
+trigonal 43.3 \% / 4.62 Å, monoclinic 18.9 \% / 1.76 Å, triclinic 0 \%.
+Monoclinic and triclinic cells have four or more free parameters and the
+search becomes hypothesis-capped; a GSAS-II (Toby \& Von Dreele, 2013)
+adapter for that path (\texttt{src/pxrd\_diff/indexer\_gsas.py}) hangs
+on these patterns inside \texttt{findBestCell} and is experimental
+(Section 7). Patterns the indexer cannot index (39 of 1000) are scored
+as misses.
 
-The full training objective (best configuration, run \texttt{gpu\_v13})
-is \[
-\mathcal{L} = \mathcal{L}_\text{coord} + \lambda_\text{lat}\,\mathcal{L}_\text{lat} + \lambda_\text{aux}\,\mathcal{L}_\text{aux} + \lambda_\text{Debye}\,\mathcal{L}_\text{Debye},
-\] with \(\lambda_\text{lat} = 0.1\), \(\lambda_\text{aux} = 0.5\),
-\(\lambda_\text{Debye} = 1.0\).
+\textbf{Without the crystal system.} Cubic, tetragonal, hexagonal,
+orthorhombic and monoclinic cells are searched in that order, highest
+symmetry first, and a lattice type is accepted by the rule the classical
+programs use (de Wolff, 1968; Werner \emph{et al.}, 1985; Boultif \&
+Louër, 2004): the first type whose best cell indexes every observed line
+with M20 ≥ 10, and if none does, the highest-M20 cell among those
+indexing every line. The reported system is the metric symmetry of the
+returned cell. This reaches 43.4 \% strict cell match {[}40.4, 46.5{]}
+with a 1.67 Å mean length MAE, against 48.8 \% {[}45.7, 51.9{]} and 1.45
+Å with the system given, and recovers the lattice type for 65.4 \% of
+patterns. Paired on the same structures, removing the system loses 65
+cells and gains 9 (McNemar p \textless{} 10⁻¹⁰): under ideal peak
+positions the crystal-system prior is worth about five points to the
+indexer. A first implementation that kept the highest M20 across lattice
+types reached only 24.3 \%, because M20 carries no penalty for free
+parameters and a four-parameter monoclinic sub-cell can out-score the
+true cubic cell on a few exact lines (ScAlRh₂, mp-867922: M20 = 2182
+against 1231); that run is released beside the final one
+(\texttt{-\/-unknown-rule\ maxm20}).
 
-\textbf{Two non-trivial parameterisation choices.} Both are essential
-and were arrived at by ablation, not foresight.
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 2. Per-system indexer accuracy. (a) Strict indexing rate with the crystal system given (blue) and unknown (orange; acceptance rule of Section 3.6), and the consistent rate with the system given (light blue: the returned cell indexes at least 90 \% of the observed lines, whether or not it is the reference cell), on n = 1000 MP-20 test patterns; dashed line, overall strict rate (48.8 \% given, 43.4 \% unknown). (b) Mean cell-length error with the system given; dashed line, overall (1.45 Å). Hexagonal, tetragonal and orthorhombic cells carry mean length errors of 1 Å or less, trigonal and monoclinic errors exceed 1.7 Å, and triclinic cells are not indexed with the system given. The strict rate is graded against the conventional standard cell (Section 3.6).}]{fig4_indexer_bench.pdf}}
+\caption{\textbf{Figure 2. Per-system indexer accuracy.} (a) Strict
+indexing rate with the crystal system given (blue) and unknown (orange;
+acceptance rule of Section 3.6), and the consistent rate with the system
+given (light blue: the returned cell indexes at least 90 \% of the
+observed lines, whether or not it is the reference cell), on n = 1000
+MP-20 test patterns; dashed line, overall strict rate (48.8 \% given,
+43.4 \% unknown). (b) Mean cell-length error with the system given;
+dashed line, overall (1.45 Å). Hexagonal, tetragonal and orthorhombic
+cells carry mean length errors of 1 Å or less, trigonal and monoclinic
+errors exceed 1.7 Å, and triclinic cells are not indexed with the system
+given. The strict rate is graded against the conventional standard cell
+(Section 3.6).}\label{fig:indexer}
+\end{figure}
 
-\emph{x₀-residual prediction.} Rather than asking the model to predict
-noise \(\boldsymbol{\epsilon}\), the heads predict a \textbf{residual}
-that is added to the noisy input to obtain the clean estimate: \[
-\hat{\mathbf{F}}^{(0)} = \mathbf{F}^{(t)} + \text{Coord-Head}(\mathbf{h}),\quad
-\hat{\boldsymbol{\ell}}^{(0)} = \boldsymbol{\ell}^{(t)} + \text{Lat-Head}(\cdot).
-\] Because the heads are MLPs initialised to output near-zero, this
-means the model starts as the identity transform: at \(t \approx 1\)
-(near pure noise) the model outputs the noisy input as its
-\(\hat{\mathbf{F}}^{(0)}\) estimate, which is wrong but at least
-bounded; ε-prediction with the same architecture had to learn the entire
-transform from random initialisation and never recovered. At single seed
-this change appeared to lift the headline match metric 2.8×; a
-multi-seed checkpoint sweep (§7) shows that match-rate lift does not
-replicate, but the parameterisation does reproducibly improve the
-pattern-Pearson (≈ 0.36 → 0.40, see §5.1).
+\textbf{From the indexed cell to the model's cell.} The indexer returns
+the \emph{conventional} cell of the lattice it finds, and it was
+benchmarked against the conventional standard cell. The model works in
+the stored MP-20 cell, which is primitive for 994 of the 1000 test
+structures (Section 3.3), and receives that cell's atom list. For a
+centred lattice the conventional cell is \(k\) times the primitive cell:
+\(k = 2\) for A-, B-, C- and I-centring, 3 for a rhombohedral lattice in
+the hexagonal setting, 4 for F-centring. In every earlier version of the
+indexer arm, including the first G4 run of this revision, the
+conventional cell was handed to the sampler unchanged, with the
+primitive atom list. Under that combination a structure can match only
+by accident, and 1 of the 882 structure-seeds whose indexed cell was
+two, three or four times the stored cell did (Section 5.3). This
+revision converts the cell first, without using the reference structure
+(\texttt{src/pxrd\_diff/centring.py},
+\texttt{scripts/09c\_index\_centring.py}): \(k\) is the centring
+multiplicity allowed by the crystal system whose primitive volume
+\(V/k\) lies closest, in log ratio, to the volume predicted from the
+given atom list with the per-element volumes of Section 3.1; every
+allowed centring with that \(k\) gives one candidate primitive cell,
+Niggli-reduced and de-duplicated. The allowed centrings are those of the
+given crystal system (hexagonal: P; trigonal: P or R; cubic: P, I, F;
+tetragonal: P, I; orthorhombic: P, A, B, C, I, F; monoclinic: P and the
+A-, C- and I-centred settings; triclinic: P) or, without the system,
+those of the metric symmetry the indexer reports, where a hexagonal
+metric admits P and R. With the system given, 784 patterns get one
+candidate cell and 177 get two to four. Each candidate cell receives an
+equal share of the 20 samples (four slots of five samples, filled
+cyclically), and the selection of Section 3.4 picks among all 20. For
+reference only, and not used to build the cells, a candidate equals the
+stored cell (pymatgen \texttt{find\_mapping}, lengths within 2 \%,
+angles within 1°) for 509 of 1000 patterns with the system given and 465
+without it, against 284 and 268 for the cells as indexed.
 
-\textbf{Correction made during review.} In x₀-residual mode the Debye
-loss must be evaluated on the clean-coordinate estimate
-\(\hat{\mathbf{F}}^{(0)} = \mathbf{F}^{(t)} + \text{Coord-Head}(\mathbf{h})\);
-the submitted code evaluated it on the residual
-\(\text{Coord-Head}(\mathbf{h})\) alone, so in every x₀-residual run
-(v13, v14, v15, v16 and the Phase 9 checkpoint v21) the Debye term
-compared the pattern of the wrong tensor with the target. The ε-mode
-runs v10 and v11 were unaffected, as were the coordinate and lattice
-losses and every evaluation-time number. The code is fixed and the
-production checkpoint was retrained with the corrected loss and the
-corrected simulator (v22, §3.3); its final exponential-moving-average
-(EMA) loss fell from 0.726 to 0.602. §5.7(b) gives the accounting; the
-Phase-4 rows v13--v16 were not retrained and remain labelled exploratory
-single-seed runs carrying this defect (§5.1).
+\subsection{3.7 Pre-registered checks}\label{pre-registered-checks}
 
-\emph{Lattice-head input.} The lattice head reads the noisy lattice
-\(\boldsymbol{\ell}^{(t)}\) as an explicit input feature. Without this,
-i.e.~if the head only sees the (clean) lattice that is also passed to
-the denoiser as the geometry context, the head can only ever predict the
-unconditional mean noise, \(\mathbb{E}[\boldsymbol{\epsilon}] = 0\), and
-its loss stays pinned at the random baseline of 1.0 forever. With this
-fix, the lattice loss drops to 0.02--0.06 on stable runs.
-
-We also experimented with two extensions that did not pan out (§5.4): a
-\textbf{Wyckoff-letter embedding} added to atom features, and an
-auxiliary \textbf{distance-matrix loss} in which a pairwise MLP predicts
-ground-truth periodic distances between atoms. Both are documented in
-the released code behind the \texttt{-\/-use-wyckoff} and
-\texttt{-\/-dist-weight} flags.
-
-\subsection{3.5 Classical indexing as a control for the learned lattice
-head}\label{classical-indexing-as-a-control-for-the-learned-lattice-head}
-
-The denoiser's lattice head (§3.2) is the \emph{only} path by which the
-model encodes absolute d-spacings: every Bragg reflection 2θ position is
-set by the lattice through Bragg's law, so the lattice parameters are
-the absolute reference frame for every peak position in the input
-pattern. As §5.5 shows, the encoder + denoiser learns \emph{relative}
-d-spacing structure (v13, Table 1: Pearson 0.43 between predicted and
-target patterns at evaluation time, vs 0.97 between target and ground
-truth) but not the absolute scale. Classical autoindexing, which
-extracts peak positions, maps them to Q-space (Q = 4π sinθ/λ), and fits
-a unit cell by enumeration of (h,k,l) → Q²(h,k,l), has solved this
-sub-problem since the 1970s and runs on a CPU in milliseconds per
-pattern.
-
-We implement a from-scratch Q-space autoindexer that takes (i) the same
-simulated PXRD pattern fed to the encoder and (ii) the true crystal
-system of the target structure, supplied as a Bravais code, and returns
-a candidate (a, b, c, α, β, γ). Item (ii) is prior information beyond
-the composition that the learned head receives; it makes the indexer an
-optimistic control rather than a fair competitor (§7; the unknown-system
-run below removes it). Peak picking uses a 1D local-maximum filter with
-a relative-intensity floor; the candidate Q-vector is fit by least
-squares to the de-Wolff dichotomy parameter form for each Bravais
-lattice. At sampling time we run the indexer first, substitute its
-output for the lattice channel of the diffusion sampler, and run the
-DDIM sampler (§3.6) only on the coordinate channel.
-
-\textbf{Per-system accuracy (n = 1000 MP-20 test).} Native indexer
-overall (Fig. 3): 48.8 \% strict cell match, 1.45 Å mean absolute error
-(MAE) in cell length. Per crystal system: cubic 52.9 \% / 1.14 Å,
-tetragonal 52.8 \% / 0.96 Å, hexagonal 77.9 \% / 0.53 Å, orthorhombic
-59.8 \% / 0.96 Å, trigonal 43.3 \% / 4.62 Å, monoclinic 18.9 \% / 1.76
-Å, triclinic 0 \%. The low-symmetry blowup (monoclinic and triclinic
-each have ≥ 4 free cell parameters and the de-Wolff search becomes
-hypothesis-capped) is the dominant remaining error. A GSAS-II (Toby \&
-Von Dreele, 2013) adapter (\texttt{src/pxrd\_diff/indexer\_gsas.py}) for
-the low-symmetry path ships behind a \texttt{-\/-use-gsas} opt-in flag;
-it hangs on real MP-20 monoclinic/triclinic patterns inside
-\texttt{findBestCell} and is experimental (§7).
-
-\textbf{Without the crystal system.} At a referee's request the indexer
-was also run with no crystal system supplied. Cubic, tetragonal,
-hexagonal/trigonal, orthorhombic and monoclinic cells are searched in
-that order, highest symmetry first. A lattice type is accepted by the
-rule the classical programs use (de Wolff, 1968; Werner \emph{et al.},
-1985; Boultif \& Louër, 2004): the first type whose best cell indexes
-every observed line with M20 ≥ 10 is kept, and if none does, the
-highest-M20 cell among those indexing every line. The reported system is
-the metric symmetry of the returned cell.
-
-On the same n = 1000 this reaches \textbf{43.4 \%} strict cell match
-{[}40.4, 46.5{]} with a 1.67 Å mean cell-length MAE, against 48.8 \%
-{[}45.7, 51.9{]} and 1.45 Å with the system given, and it recovers the
-lattice type itself for 65.4 \% of the patterns (68.1 \% of the 961 that
-both modes index). Per crystal system, strict success with the system
-given → unknown: cubic 52.9 → 49.2 \%, hexagonal 77.9 → 65.4 \%,
-trigonal 43.3 → 30.9 \%, tetragonal 52.8 → 46.7 \%, orthorhombic 59.8 →
-53.6 \%, monoclinic 18.9 → 19.6 \%; two of the 39 triclinic structures,
-unindexed with the system given, are matched within tolerance by a
-higher-symmetry cell when the system is unknown. Paired on the same
-structures, removing the system loses 65 cells and gains 9 (McNemar p
-\textless{} 10⁻¹⁰): under ideal peak positions the crystal-system prior
-is worth about five percentage points to the indexer, not the difference
-between working and failing.
-
-A first implementation that simply kept the highest M20 across lattice
-types reached only 24.3 \%, choosing the correct system for 40.7 \% of
-patterns and cubic for 12 of the 238 cubic structures. M20 carries no
-penalty for free parameters, so on a pattern with a handful of exactly
-placed lines a four-parameter monoclinic sub-cell out-scores the true
-cubic cell (ScAlRh₂, mp-867922: M20 = 2182 against 1231, both indexing
-every line). That run is released beside the final one
-(\texttt{-\/-unknown-rule\ maxm20}) because the comparison is itself
-informative: the choice of acceptance rule (24.3 → 43.4 \%) matters more
-than the prior it replaces (43.4 → 48.8 \%). Substituted into the
-sampler at three seeds, these cells recover 1.4 \% {[}1.0, 1.9{]} (42 /
-3000) against 1.6 \% {[}1.2, 2.1{]} with the system given: six
-structures lost and none gained on the same seeds (McNemar p = 0.03),
-with identical pattern Pearson (0.41), and no significant difference
-from the learned head's 1.9 \% (36 fixed, 52 broken, p = 0.11). Table 2
-carries this as its third row.
-
-The indexer is a drop-in in the mechanical sense: training is unchanged,
-and the diffusion sampler is unchanged except for the lattice-channel
-substitution at t = T. Patterns for which the indexer returns no cell
-(39 of the 1000 test patterns) are scored as misses; the submitted
-version had given them the true lattice (§5.7). §5.2 reports both with
-and without the indexer.
-
-\subsection{3.6 Sampling}\label{sampling}
-
-Denoising diffusion implicit model (DDIM) sampling (Song \emph{et al.},
-2021) with 50 steps and \(\eta = 0\). We start from independent standard
-Gaussian noise on the lattice and on the (un-wrapped) coordinates, then
-alternate the standard DDIM update on each channel. Coordinates are
-wrapped to \([0,1)\) after every step. Predicted lattice parameters are
-de-standardised at the end and clipped to physically valid ranges
-\((a,b,c) \in [0.5, 100]\) Å, \((\alpha,\beta,\gamma) \in [10°, 170°]\)
-before being passed to \texttt{pymatgen.Lattice.from\_parameters}.
-
-A subtle bug fix is worth noting. In the x₀-residual variant, recovering
-the implicit ε for the DDIM update requires dividing by
-\(\sqrt{1-\bar{\alpha}(t)}\); near \(t = 0\) this denominator vanishes.
-We clamp it to 0.05 and skip the very last DDIM step when sampling,
-which removed a class of structures with NaN coordinates that we
-initially saw.
-
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+Each stage of the redesign had a pass criterion fixed in the project log
+before it ran, together with the action on failure; amendments were
+dated and fixed before the runs they govern. The checks were: G0, unit
+tests of the periodic denoiser (the wrapped-normal score equals the
+autograd derivative of its log-density; the output is unchanged under a
+global periodic shift, under +1 on a single coordinate and under atom
+permutation; padding is inert; changing the pattern changes the output);
+G1, a CPU overfit test on 256 training structures; G2, the coordinate
+loss and the input sensitivity of the denoiser after 10 000 GPU steps;
+G3, the null-pattern mode, one sample, scored with DiffCSP's matcher on
+the 1000 test structures, required to reach at least 45 \% (DiffCSP
+reports 51.5 \% on this task); G4, the lattice-source comparison of
+Section 5.2. G1 failed its bar for the first redesign (mean coordinate
+loss 0.834 against \textless{} 0.5 after 3000 CPU steps) and was
+overridden because G2 passed on real data; G3 failed for both trained
+versions (Section 5.1). G4 was run on the second version under an
+amendment (A5) taken after G3 failed, and is read against the model's
+own null-pattern arm rather than against DiffCSP. The indexer conversion
+above is amendment A6, fixed and committed before its runs; the cells as
+first run are reported beside it. The log (\texttt{tasks/todo.md}) and
+every amendment commit are in the released repository.
 
 \section{4. Experiments}\label{experiments}
 
-\textbf{Dataset.} Canonical CDVAE (Xie \emph{et al.}, 2022) MP-20 split:
-27 136 / 9047 / 9046 train/val/test, ≤ 20 atoms/conventional cell.
-Patterns simulated with \texttt{pymatgen.XRDCalculator} (Cu Kα₁, λ =
-1.54184 Å), max-normalised, 4251 bins 5--90° / 0.02°; cached as
-\texttt{.npz}, zero failures over 45 196 structures.
+\textbf{Dataset.} The canonical CDVAE (Xie \emph{et al.}, 2022) MP-20
+split: 27 136 / 9047 / 9046 train / validation / test structures with at
+most 20 atoms per cell. Patterns were simulated with
+\texttt{pymatgen.XRDCalculator} at Cu Kα (λ = 1.54184 Å, the weighted
+Kα₁/Kα₂ mean that is \texttt{pymatgen}'s default), max-normalised, 4251
+bins from 5° to 90° in steps of 0.02°, with no failures over the 45 229
+structures (the submitted text gave 45 196). Every reported arm is
+evaluated on the first 1000 test structures.
 
-\textbf{Evaluation.} Three views: (1) \textbf{composition match}
-(trivial, \(\mathbf{Z}\) given); (2) \textbf{structure match} via
-\texttt{pymatgen.StructureMatcher} at
-\((\ell_\text{tol}, s_\text{tol}, \alpha_\text{tol}) = (0.2, 0.3, 5°)\),
-the headline ``match rate''; (3) \textbf{coordinate root-mean-square
-deviation (RMSD)} on aligned, permuted atoms when matched.
-\texttt{StructureMatcher} is run with \texttt{scale=True}, so the match
-rate is invariant to a uniform scaling of the cell and tests cell shape
-and coordinates; absolute scale enters through pattern Pearson and
-\(R_{wp}\). We also report space-group match at symprec
-\(\in \{0.01, 0.05, 0.1, 0.2\}\), pattern Pearson, and \(R_{wp}\).
+\textbf{Arms.} One trained checkpoint, five lattice sources, all at
+sampling seeds 0, 1 and 2 (n = 3 × 1000 structure-seeds per arm): -
+\emph{null pattern}: the pattern is replaced by the learned null pattern
+and the cell is generated (one sample per structure, Section 3.4); -
+\emph{learned cell}: the pattern-conditioned model generates the cell
+jointly with the coordinates; - \emph{indexer, crystal system given} and
+\emph{indexer, crystal system unknown}: the cell comes from the
+classical indexer, converted to primitive candidate cells (Section 3.6);
+the arms as first run, with the conventional cells, are reported beside
+them; - \emph{oracle}: the true (Niggli-reduced) cell.
 
-The stricter \textbf{``all-correct''} rule combines
-\texttt{composition\ ∧\ sg-match@symprec=0.1\ ∧\ rmsd\ ≤\ 0.1\ Å}, the
-experimentally relevant case for downstream crystallographic use.
+Every arm except the null pattern draws 20 samples per structure and
+keeps the best by simulated-pattern Pearson correlation; no arm is
+refined. The seeds are sampling seeds of a single training run;
+training-seed variance was not measured (Section 7).
 
-Two evaluation modes: \emph{full pipeline} (predicted lattice + coords)
-and \emph{true-lattice/coord-only} (ground-truth lattice substituted).
-The latter isolates coordinate quality from lattice quality and is the
-stricter ablation setting. In the indexer mode (§3.5) a pattern the
-indexer cannot index counts as a miss; it is never scored with the true
-lattice.
+\textbf{Matching.} \texttt{pymatgen.StructureMatcher} with
+\texttt{scale=True} decides a match. We report two tolerance sets: the
+paper's
+\((\ell_\text{tol}, s_\text{tol}, \alpha_\text{tol}) = (0.2, 0.3, 5^\circ)\),
+the headline throughout, and DiffCSP's \((0.3, 0.5, 10^\circ)\), used
+for the anchor of Section 5.1 and reported alongside. With
+\texttt{scale=True} the match is invariant to a uniform scaling of the
+cell, so it tests cell shape and coordinates; the absolute scale enters
+through pattern Pearson and \(R_{wp}\). The stricter
+\textbf{all-correct} rule requires a match, the space group at symprec
+0.1, and a root-mean-square displacement of the matched structure of at
+most 0.1, in \texttt{StructureMatcher}'s units of \((V/N)^{1/3}\)
+(Section 5.5(k)). Every arm keeps the full denominator: an unindexed
+pattern, an invalid cell or an unbuildable structure is a miss.
 
-\textbf{Implementation.} AdamW, learning rate \(10^{-3}\) (the value
-stored in the released v21 checkpoint; §5.7(d) on the submitted text's
-\(5\times10^{-4}\)), cosine decay to zero over 100 k steps, WD
-\(10^{-4}\), grad-clip 1.0. Batch 64, \textasciitilde236 epochs, single
-RTX 5090 (\textasciitilde1.7--1.9 h/run). 3.7 M parameters;
-\(L = 5, d = 384\) (\textasciitilde10 M) gave no benefit over the steps
-it ran (§5.1). VP-SDE with \(t \sim U(0,1)\). Total compute before the
-revision: \textasciitilde35 GPU-hours, \textasciitilde USD 25 on Vast.ai
-(Phase 4 ablation + Phase 9 v21 retrain + indexer/perturbation sweeps +
-DGpt n = 1000 + PXRDnet n = 20 + evaluation); the revision runs of §5.2,
-§5.6 and §3.5 added about 5.5 GPU-hours (Acknowledgements).
+\textbf{Statistics.} Rates are pooled over the 3000 structure-seeds of
+an arm with 95 \% Wilson intervals. Two arms are compared by an exact
+two-sided McNemar test on the per-structure-seed outcomes, which pairs
+each structure and seed across arms. The paper-matcher comparisons of
+the original lattice sources were specified when the analysis script was
+extended for this revision, after the pooled rates had been seen; the A6
+comparisons were fixed with the amendment, before its runs. All are
+reported (\texttt{analysis/r2\_stats.py},
+\texttt{analysis/r2\_stats\_p19.json}). The DiffCSP-matcher rescoring
+(\texttt{analysis/rematch.py}) records counts per run, not per
+structure, so it gives pooled rates without paired tests.
+
+\textbf{Compute.} Training took about 23 GPU-hours (1.4 h on an A100 40
+GB on the ACCESS Anvil cluster, then 21.1 h on an L40S 48 GB on AWS). A
+20-sample arm of 1000 structures takes about 8 h on one L40S (28 500 s
+of sampling); a null-pattern arm about 56 min. The 21 sampled arms of
+Sections 5.1--5.3 used about 147 L40S-hours.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{5. Results}\label{results}
 
-Order: Phase 4 architectural ablation (§5.1) → classical indexer control
-(§5.2) → reproduced baselines (§5.3) → failure catalogue (§5.4) →
-lattice-perturbation study (§5.5) → pooling ablation (§5.6) → code audit
-(§5.7).
+\subsection{5.1 The null-pattern anchor against DiffCSP (pre-registered
+check
+G3)}\label{the-null-pattern-anchor-against-diffcsp-pre-registered-check-g3}
 
-\subsection{5.1 Phase 4: architectural ablation (true-lattice
-setting)}\label{phase-4-architectural-ablation-true-lattice-setting}
+In its null-pattern mode the model solves DiffCSP's task,
+crystal-structure prediction from the cell contents, so DiffCSP's
+published one-sample match rate on MP-20, 51.5 \% under its own matcher,
+is an external reference for the implementation. The bar, fixed before
+training, was 45 \%. The model reaches 41.2 \% (412 / 1000, seed 0), and
+42.3 \% and 39.1 \% at seeds 1 and 2, so G3 failed. The first redesign,
+trained without Niggli reduction, with a narrower network (d = 256, 10
+Fourier frequencies) and with the G3 mode (null pattern and generated
+cell together) drawn for 5 \% rather than 15 \% of training examples,
+had failed the same check at 34.0 \%. The model's generative backbone is
+therefore weaker than DiffCSP's, and the comparisons below are made
+against the model's own null-pattern arm, not against DiffCSP.
 
-Table 1 (Fig. 2): six runs sweeping the Debye loss, the lattice-input
-fix, x₀-residual, and two extensions (Wyckoff, distance loss), all on n
-= 1000 MP-20 test with true lattice substituted. Every row is a single
-training seed. The table is exploratory: it guided the design, and only
-the ε-vs-x₀-residual contrast was later replicated across seeds (§7).
-Runs v11 and v13--v16 were trained with the submitted version's
-simulator, and v13--v16 with the x₀-mode Debye defect (§3.3, §3.4).
-These rows were not retrained: only the production checkpoint was (v22,
-§5.2), and Table 1 is retained as the exploratory, single-seed record it
-always was, with the defects it carries stated here rather than
-corrected.
+The misses locate the shortfall in the generated cell
+(\texttt{analysis/g3\_diag/null\_breakdown.py}, seed 0, DiffCSP's
+matcher). Of the 588 misses, 472 are cell misses, in which the generated
+cell does not map onto the reference cell within 30 \% in length and 10°
+in angle after volume scaling or holds a different number of
+primitive-cell atoms (91 of them), and 116 are coordinate misses in a
+correctly mapped cell. The generated cell is within that tolerance for
+52.4 \% of structures (four matched structures fall just outside it),
+and when it is, the structure matches 77.9 \% of the time. The generated
+cell's size is right on average (median volume ratio to the reference
+1.002, interquartile range 0.985--1.024); the misses are in its shape.
+Accuracy falls with the number of atoms (match 71.4 \%, 45.1 \%, 41.1 \%
+and 19.2 \% for 1--4, 5--8, 9--12 and 13--20 atoms). Against the first
+redesign the retrain reduced cell misses from 525 to 472 and coordinate
+misses from 135 to 116, and raised the match when the cell is right from
+70.3 to 77.9 \%. One recipe difference from DiffCSP remains untested:
+our cell is diffused as six normalised parameters, DiffCSP's as the 3 ×
+3 lattice matrix.
 
-\textbf{Table 1.} Phase 4 coordinate-only ablation, MP-20 test (n =
-1000, true lattice substituted). Single seed per row; exploratory.
+\subsection{5.2 Where the cell comes from
+(G4)}\label{where-the-cell-comes-from-g4}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0886}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2278}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1139}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1139}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1013}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1139}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1139}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1266}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Run
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Parameterisation
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-λ\_Debye
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Wyckoff
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-λ\_dist
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Match \%
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Pearson
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-RMSD (Å)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-v10 & ε & 0 & -- & 0 & 1.40 & 0.359 & 0.17 \\
-v11 & ε & 1 & -- & 0 & 0.90 & 0.365 & 0.15 \\
-\textbf{v13} & \textbf{x₀-residual} & \textbf{1} & \textbf{--} &
-\textbf{0} & \textbf{2.51} & \textbf{0.434} & 0.22 \\
-v14 & x₀-residual & 1 & yes & 0.01 & 0.80 & 0.367 & 0.14 \\
-v15 & x₀-residual & 1 & yes & 0 & 2.10 & 0.392 & 0.21 \\
-v16 & x₀-residual & 1 & -- & 0.01 & 1.80 & 0.368 & 0.22 \\
-\end{longtable}
-}
+Table 1 compares the lattice sources on the same 1000 structures at
+three sampling seeds. The arms share one checkpoint, one sampler and one
+sample budget, and differ only in the cell the sampler conditions on.
 
-\begin{figure}
-\centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 2. Phase 4 architectural ablation (single seed per run; exploratory). Match rate (a), pattern Pearson (b) and coordinate RMSD of matched structures (c) for the six coordinate-only runs of Table 1 on MP-20 test (n = 1000, true lattice substituted). The ε → x₀-residual switch (v11 → v13) shows the largest single-seed match lift (panel a), but that lift does not replicate across seeds; only the pattern-Pearson gain (panel b) does (§7). The Wyckoff and distance-loss runs land below v13, within single-seed noise.}]{fig1_ablation.pdf}}
-\caption{\textbf{Figure 2. Phase 4 architectural ablation (single seed
-per run; exploratory).} Match rate (a), pattern Pearson (b) and
-coordinate RMSD of matched structures (c) for the six coordinate-only
-runs of Table 1 on MP-20 test (n = 1000, true lattice substituted). The
-ε → x₀-residual switch (v11 → v13) shows the largest single-seed match
-lift (panel a), but that lift does not replicate across seeds; only the
-pattern-Pearson gain (panel b) does (§7). The Wyckoff and distance-loss
-runs land below v13, within single-seed noise.}\label{fig:ablation}
-\end{figure}
-
-The \textbf{lattice-input fix} (§3.4) is load-bearing: it drops lattice
-loss from 1.0 (pinned at the prior variance for 100 k steps) to
-\textasciitilde0.02 once \(W_\text{lat}\boldsymbol{\ell}^{(t)}\) enters
-the head input. A second, apparent lift did \textbf{not} survive
-replication: switching from \textbf{ε to x₀-residual} at fixed Debye λ =
-1 (v11 → v13) lifted single-seed match 0.9 \% → 2.5 \%, but a multi-seed
-checkpoint sweep (two seeds × five checkpoints, 20 k--100 k) found ε and
-x₀-residual indistinguishable on match rate (§7), so the 2.8× match lift
-was a single-seed fluctuation. The x₀-residual parameterisation does
-reproducibly improve pattern-Pearson (0.36 → 0.40), the part of the
-Phase-4 signal that survives. Capacity is not obviously the limiter: a
-10.1 M-parameter run (\(d = 384\), \(L = 5\), \texttt{gpu\_v12}) showed
-the same \textasciitilde1.0 coord-loss plateau as v10 over its first 18
-k steps before it was stopped; a full-length run was not made. Under the
-full pipeline (sampled lattice), v13's own rate falls to 1.2 \% at n =
-256; the Phase 9 checkpoint reaches 5.5 \% under oracle (v22, three
-seeds; the submitted v21 gave 4.5 \%) but only 1.9 \% under the full
-pipeline. §5.2 attacks that gap.
-
-\subsection{5.2 Phase 9: classical indexer
-control}\label{phase-9-classical-indexer-control}
-
-Table 2 compares four lattice sources on the same n = 1000 at three
-sampling seeds with the v22 checkpoint (the v21 configuration retrained
-under the corrected simulator and x₀-mode Debye loss, §3.3, §3.4, §5.7);
-the rows differ only in the lattice the sampler conditions on. The
-indexer rows are controls with extra prior information (§3.5). The
-submitted version's v21 numbers are retained in §5.7.
-
-\textbf{Table 2.} Phase 9 lattice-source comparison (n = 1000 MP-20 test
-× three sampling seeds on the single v22 training run, 3000
-structure-seeds pooled). The indexer receives the true crystal system;
-the 117 structure-seeds it cannot index are scored as misses. Match \%
-with 95 \% Wilson CI; the other columns are means over seeds.
+\textbf{Table 1.} Lattice-source comparison (n = 1000 MP-20 test
+structures × three sampling seeds of one training run = 3000
+structure-seeds per arm; no refinement). Every arm but the null pattern
+(one sample, cell generated) keeps the best of 20 samples by
+simulated-pattern Pearson correlation; the indexer arms use the
+indexer's cells, converted to primitive candidate cells (Section 3.6).
+Match \% is the paper matcher (ltol 0.2, stol 0.3, angle\_tol 5°) with a
+95 \% Wilson interval and the three per-seed rates; the DiffCSP-matcher
+column uses (0.3, 0.5, 10°), pooled. Unindexed patterns and invalid
+cells are misses. RMS is the normalised \texttt{StructureMatcher}
+displacement of matched structures; RMS median, \(R_{wp}\) and Pearson
+are means over the seeds. The last two rows are the indexer arms as
+first run, with conventional cells (Section 5.3).
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.3917}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1583}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1250}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0833}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1167}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0750}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.2100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0900}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Lattice source
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Match \% (95 \% CI)
+Match \% {[}95 \% CI{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Per seed
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+DiffCSP matcher \%
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 All-correct \%
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 sg@0.1 \%
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-RMSD med (Å)
+RMS median
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-R\_wp
+\(R_{wp}\)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Pearson
 \end{minipage} \\
@@ -887,162 +862,279 @@ Pearson
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Learned head only (full pipeline) & 1.9 {[}1.5, 2.5{]} & 0.0 & 1.4 &
-0.232 & 17.0 & 0.18 \\
-\textbf{Classical Q-space autoindexer (§3.5), crystal system given} &
-\textbf{1.6 {[}1.2, 2.1{]}} & \textbf{0.2} & \textbf{0.3} &
-\textbf{0.035} & 11.4 & 0.41 \\
-Classical Q-space autoindexer, crystal system unknown & 1.4 {[}1.0,
-1.9{]} & 0.2 & 1.6 & 0.038 & 12.2 & 0.41 \\
-Ground-truth lattice (oracle) & 5.5 {[}4.7, 6.4{]} & 0.8 & 2.2 & 0.044 &
-5.1 & 0.71 \\
+Null pattern (1 sample) & 34.6 {[}32.9, 36.3{]} & 34.9 / 35.8 / 33.0 &
+40.9 & 31.5 & 34.3 & 0.002 & 15.4 & 0.18 \\
+Learned cell & 40.9 {[}39.2, 42.7{]} & 40.4 / 41.4 / 40.9 & 46.0 & 38.6
+& 41.7 & 0.002 & 12.2 & 0.37 \\
+Indexer, system given & 41.4 {[}39.6, 43.1{]} & 41.9 / 40.9 / 41.3 &
+47.7 & 36.5 & 39.5 & 0.005 & 7.3 & 0.55 \\
+Indexer, system unknown & 37.7 {[}36.0, 39.4{]} & 38.0 / 37.3 / 37.8 &
+43.8 & 33.3 & 36.8 & 0.005 & 8.7 & 0.53 \\
+True cell & 79.8 {[}78.4, 81.2{]} & 80.2 / 79.6 / 79.7 & 86.0 & 68.2 &
+70.7 & 0.006 & 0.7 & 0.96 \\
+Indexer, system given, as first run & 22.5 {[}21.1, 24.1{]} & 23.3 /
+22.2 / 22.1 & 27.4 & 19.4 & 21.3 & 0.007 & 10.2 & 0.43 \\
+Indexer, system unknown, as first run & 21.0 {[}19.5, 22.5{]} & 21.5 /
+20.6 / 20.8 & 25.4 & 18.4 & 21.3 & 0.007 & 11.4 & 0.42 \\
 \end{longtable}
 }
 
-\textbf{A three-seed paired test.} Because both arms see the same
-materials, a paired McNemar test on per-structure outcomes, not
-overlapping Wilson intervals, decides whether two lattice sources
-differ. Every source was run at three seeds (n = 1000 each); with v22
-every arm scores all 3000 structure-seeds (the submitted v21 checkpoint
-sampled degenerate cells that hung
-\texttt{StructureMatcher}/\texttt{spglib}, leaving 1949 scorable
-learned-head rows). The indexer recovers \textbf{42} structures the
-learned head misses and the learned head recovers \textbf{52} the
-indexer misses (Table 2a).
+\textbf{The true cell doubles the match rate.} Supplying the true cell
+lifts the match rate from 40.9 to 79.8 \%. Paired on the same
+structure-seeds, the oracle matches 1189 that the learned cell misses
+and misses 21 that it matches (McNemar p \textless{} 10⁻³⁰⁰). The
+simulated pattern of the selected sample agrees with the input far
+better with the true cell (Pearson 0.96, \(R_{wp}\) 0.7) than with the
+generated one (0.37, 12.2). Under DiffCSP's looser matcher each of the
+five arms gains 5--6 points and the order is unchanged.
 
-\textbf{Table 2a.} Paired per-structure outcomes, learned head vs
-indexer control (v22, three seeds pooled; match =
-\texttt{StructureMatcher} hit).
+\textbf{What the pattern adds.} The null-pattern arm, which sees the
+cell contents and no pattern, matches 34.6 \%. The pattern, through
+conditioning and through the selection among 20 samples, lifts the
+generated-cell mode to 40.9 \% (436 structure-seeds gained, 246 lost; p
+= 3 × 10⁻¹³). Without a pattern to select against, choosing one of 20
+samples at random is equivalent to drawing one, so the null arm draws
+one.
+
+\textbf{A classical cell does as well as the learned one.} The indexer
+supplied with the true crystal system, with its cells converted to
+primitive cells (Section 3.6), reaches 41.4 \% {[}39.6, 43.1{]},
+indistinguishable from the learned cell (542 gained, 528 lost; p =
+0.69). Without the crystal system it reaches 37.7 \% {[}36.0, 39.4{]}:
+against the given-system indexer it gains 50 and loses 160 (p = 1 ×
+10⁻¹⁴), and against the learned cell it gains 491 and loses 587 (p =
+0.004). The true cell is far ahead of the indexer too (1188 gained, 34
+lost). The ties in aggregate hide different strengths, shown next.
+
+\textbf{Table 2.} Match \% by crystal system (paper matcher, pooled over
+the three sampling seeds; in parentheses, the number of test structures
+per system, assigned by \texttt{spglib} at symprec 0.1; the indexer
+benchmark of Section 3.6 assigns systems at symprec 0.01, so its
+per-system counts differ slightly, e.g.~39 against 34 triclinic). Not
+pre-specified.
 
 {\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}llll@{}}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1400}}@{}}
 \toprule\noalign{}
-& indexer \textbf{match} & indexer \textbf{miss} & row total \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Crystal system (structures)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Null pattern
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Learned cell
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Indexer cell, system given
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Indexer cell, system unknown
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+True cell (oracle)
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\textbf{learned match} & 6 & 52 & 58 \\
-\textbf{learned miss} & 42 & 2900 & 2942 \\
-\textbf{col total} & 48 & 2952 & 3000 \\
+cubic (238) & 75.4 & 94.0 & 54.9 & 51.3 & 97.5 \\
+hexagonal (105) & 27.9 & 39.7 & 65.7 & 55.9 & 85.1 \\
+trigonal (98) & 20.7 & 21.1 & 35.4 & 28.6 & 77.9 \\
+tetragonal (182) & 31.7 & 37.4 & 44.7 & 40.5 & 84.1 \\
+orthorhombic (196) & 16.8 & 19.7 & 40.1 & 37.1 & 74.1 \\
+monoclinic (147) & 14.7 & 9.5 & 13.2 & 14.1 & 61.0 \\
+triclinic (34) & 12.7 & 6.9 & 0.0 & 3.9 & 37.3 \\
 \end{longtable}
 }
 
-The discordant cells are \emph{b} = 42 (indexer fixes), \emph{c} = 52
-(indexer breaks); a two-sided McNemar test gives \textbf{p = 0.35}: the
-two lattice sources are not distinguishable on match rate. The submitted
-version reported the opposite: with v21 the learned head matched 0 of
-1949 scored structure-seeds against the indexer's 46 of 2883, 27 fixed
-and none broken (p = 1.5 × 10⁻⁸). That lead did not survive retraining
-under the corrected loss (§3.4): paired on the same seeds, the retrain
-gains 32 learned-head structures and loses none (p = 4.7 × 10⁻¹⁰), while
-the indexer arm moves by 12 gained and 10 lost (p = 0.83). v21 and v22
-are one training run each, so this attribution rests on the two
-corrections being the only change between them; the correction and
-training-seed variance are not separated (§7). The claim that the
-control improves on the learned head is withdrawn as a general
-statement.
-
-What survives is a per-system pattern, identified post hoc. The indexer
-still fixes hexagonal (16 fixed, 0 broken) and tetragonal (7, 2)
-structures, the systems where its cell error is smallest (0.53 and 0.96
-Å; §3.5), but the corrected learned head wins the cubic cases (18 fixed,
-47 broken; learned 52 / 714, indexer 23 / 714, oracle 96 / 714), where
-the indexer's error is the largest among the high-symmetry systems (1.14
-Å); orthorhombic cells, indexed as accurately as tetragonal ones, show
-no gain. Where the indexer does index a cell, its downstream pattern
-agreement is higher (Pearson 0.41 against 0.18) and its matched
-structures closer (RMSD median 0.035 against 0.232 Å, over different
-matched subsets). On the stricter all-correct metric the indexer fixes 6
-and breaks 0 (p = 0.03).
-
-What neither lattice source does is close the gap to the oracle:
-\textbf{5.5 \% {[}4.7, 6.4{]}} at three seeds (165 / 3000; 4.5 \%
-{[}3.8, 5.3{]} with the submitted checkpoint, unpaired p = 0.08). Paired
-against the learned head it fixes 134 structures and breaks 27 (p = 3 ×
-10⁻¹⁸), and against the indexer the interval is disjoint. This is the
-effect that replicates across checkpoints and seeds: the cell explains
-the 1.9 → 5.5 \% shortfall, and coordinates cap the rest, since even a
-perfect lattice leaves match at 5.5 \%. The indexer's per-system MAE
-(1.45 Å overall, dominated by mono 1.76 Å and triclinic NaN) sits above
-the \textasciitilde0.5 Å tolerance of §5.5; closing the rest requires
-fixing the low-symmetry path (GSAS-II remains experimental).
+\textbf{By crystal system (Table 2, Figure 3).} The learned cell is
+nearly as good as the true cell for cubic structures (94.0 against 97.5
+\%), where one length fixes the cell, and falls far behind it everywhere
+else, down to 9.5 \% for monoclinic structures against 61.0 \%. The
+pattern's contribution follows the same line: against the null-pattern
+arm the learned cell gains in the cubic (75.4 → 94.0 \%), hexagonal,
+tetragonal and orthorhombic systems and loses in the monoclinic (14.7 →
+9.5 \%) and triclinic (12.7 → 6.9 \%) systems. The indexer is the mirror
+image: it is the better source in every system except cubic and
+triclinic, by 26 points for hexagonal and 20 for orthorhombic
+structures, but reaches only 54.9 \% for cubic structures, the system
+where it recovers only about half the cells (52.9 \% strict cell match,
+Section 3.6). The two sources are therefore complementary: a
+structure-seed is matched by at least one of them in 59.0 \% of cases
+(1769 of 3000, post hoc), against 40.9 and 41.4 \% for each alone, which
+suggests that choosing between the two cells per pattern, for example by
+the agreement of the selected sample's simulated pattern, is worth
+testing.
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 3. Per-system indexer performance. (a) Strict indexing rate with the crystal system given (blue) and with the system unknown (orange; acceptance rule of §3.5), and the consistent rate with the system given (light blue: the returned cell indexes at least 90 \% of the observed lines, whether or not it is the reference cell), on n = 1000; dashed line, overall strict rate with the system given (48.8 \%; 43.4 \% unknown). (b) Cell-length MAE with the system given; dotted line, the v20 learned head of §7 (1.37 Å). Hexagonal, tetragonal and orthorhombic cells carry mean length errors of 1 Å or less, trigonal and monoclinic errors exceed 1.7 Å, and triclinic cells are not indexed with the system given (two of 39 are matched by a higher-symmetry cell when it is unknown). Removing the crystal system costs a few points in every system except monoclinic and triclinic and never changes the regime.}]{fig4_indexer_bench.pdf}}
-\caption{\textbf{Figure 3. Per-system indexer performance.} (a) Strict
-indexing rate with the crystal system given (blue) and with the system
-unknown (orange; acceptance rule of §3.5), and the consistent rate with
-the system given (light blue: the returned cell indexes at least 90 \%
-of the observed lines, whether or not it is the reference cell), on n =
-1000; dashed line, overall strict rate with the system given (48.8 \%;
-43.4 \% unknown). (b) Cell-length MAE with the system given; dotted
-line, the v20 learned head of §7 (1.37 Å). Hexagonal, tetragonal and
-orthorhombic cells carry mean length errors of 1 Å or less, trigonal and
-monoclinic errors exceed 1.7 Å, and triclinic cells are not indexed with
-the system given (two of 39 are matched by a higher-symmetry cell when
-it is unknown). Removing the crystal system costs a few points in every
-system except monoclinic and triclinic and never changes the
-regime.}\label{fig:indexer}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 3. Lattice-source comparison by crystal system. Match rate (paper matcher) of the null-pattern, learned-cell, indexer (crystal system given, primitive candidate cells) and true-cell arms, pooled over three sampling seeds of one training run; error bars are 95 \% Wilson intervals; n is the number of test structures per system (three structure-seeds each). The learned cell nearly reaches the true cell for cubic structures and falls far behind it in every other system; the indexer is the better source in every system except cubic and triclinic.}]{fig6_lattice_sources.pdf}}
+\caption{\textbf{Figure 3. Lattice-source comparison by crystal system.}
+Match rate (paper matcher) of the null-pattern, learned-cell, indexer
+(crystal system given, primitive candidate cells) and true-cell arms,
+pooled over three sampling seeds of one training run; error bars are 95
+\% Wilson intervals; n is the number of test structures per system
+(three structure-seeds each). The learned cell nearly reaches the true
+cell for cubic structures and falls far behind it in every other system;
+the indexer is the better source in every system except cubic and
+triclinic.}\label{fig:sources}
 \end{figure}
 
-\subsection{5.3 Head-to-head with external
-baselines}\label{head-to-head-with-external-baselines}
+\subsection{5.3 The indexer control, as first run and
+corrected}\label{the-indexer-control-as-first-run-and-corrected}
+
+\textbf{As first run.} With the indexed cells handed to the sampler in
+the conventional setting, the indexer arm matched 22.5 \% with the
+crystal system given and 21.0 \% without it, below the null-pattern arm
+(Table 1). Table 3 splits the structures by \(k\), the ratio of the
+indexed cell's volume to the stored cell's. Where the indexed cell has
+the stored cell's volume (\(k = 1\), 326 structures, mostly primitive
+lattices) the indexer arm matched 66.2 \%, against 82.6 \% for the
+oracle on the same structure-seeds. Where the indexed cell was two,
+three or four times the stored cell (294 structures), it matched 1 of
+882 structure-seeds, against 82--97 \% for the oracle. Those are the
+centred lattices: the stored MP-20 cell is primitive for 994 of the 1000
+test structures, and 575 of the test structures have an A-, C-, F-, I-
+or R-centred lattice; for 235 of them the indexer returned exactly the
+conventional cell (\(k\) equal to the centring multiplicity). The same
+split of the first redesign's indexer arm shows 0 matches for
+\(k \ge 2\) as well, and the first revision's arm handed over the same
+cells; its per-system reading, that the learned head beat the indexer on
+cubic structures because of the indexer's larger cell error, was wrong,
+since 203 of the 238 cubic test structures are F- or I-centred
+(\texttt{analysis/indexer\_breakdown.py}).
+
+\textbf{Table 3.} Indexer arms by \(k\) = V(cell as indexed) / V(stored
+cell), within 3 \% (paper matcher, \% of structure-seeds, three sampling
+seeds pooled; crystal system given unless marked). ``Other'': the
+indexed cell is of another volume, mostly a wrong cell. The \(k\)-split
+of the corrected arm was specified with amendment A6.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\(k\) (structures)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+As first run
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Corrected (A6)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Corrected, system unknown
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+True cell
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Learned cell
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 (326) & 66.2 & 66.2 & 61.1 & 82.6 & 39.7 \\
+2 (142) & 0.2 & 50.9 & 43.7 & 82.2 & 32.2 \\
+3 (46) & 0.0 & 46.4 & 35.5 & 86.2 & 52.2 \\
+4 (106) & 0.0 & 88.1 & 78.6 & 96.9 & 89.9 \\
+other (341) & 2.7 & 3.2 & 4.3 & 74.9 & 32.9 \\
+not indexed (39) & 0.0 & 0.0 & 3.4 & 37.6 & 6.0 \\
+\end{longtable}
+}
+
+\textbf{Corrected (amendment A6).} Converting each indexed cell to its
+primitive candidates (Section 3.6) leaves the \(k = 1\) rows unchanged,
+as it must, and lifts the centred lattices from 0.2, 0 and 0 \% to 50.9,
+46.4 and 88.1 \% for \(k = 2\), 3 and 4. The corrected arm gains 567
+structure-seeds over the arm as first run and loses 2 (p = 2 × 10⁻¹⁶⁶).
+The \(k = 2\) group is the hardest to convert: an orthorhombic or
+monoclinic cell with \(k = 2\) admits up to four centrings, so its 20
+samples are split over up to four candidate cells. Where a candidate
+equals the stored cell (509 structures with the crystal system given, a
+post-hoc split), the corrected arm matches 76.8 \% of structure-seeds
+against the oracle's 85.1 \% on the same ones; where none does (491
+structures), it matches 4.7 \%. The indexer arm is therefore limited by
+indexing, not by the conversion: once it holds the right cell it
+performs nearly as the oracle does, and 34 of the 38 points between it
+and the oracle come from the 491 structures whose cell it does not
+recover. Without the crystal system the right cell is among the
+candidates for 465 structures and the arm matches 77.1 \% of their
+structure-seeds.
+
+\textbf{\(Z_\text{f}\) downstream (the second report's question 3).} The
+model is given \(Z_\text{f}\) through the atom list. Counting as a miss
+every structure whose \(Z_\text{f}\), estimated from the cell volume
+with the per-element volumes of Section 3.1, would have been wrong moves
+the true-cell rate from 79.8 to 78.8 \% (pre-specified) and the
+corrected indexer rate from 41.4 to 38.9 \% {[}37.2, 40.7{]} (post hoc;
+the \(Z_\text{f}\) estimate is taken from the cell as indexed). Once a
+cell is known, the number of formula units costs one to three points.
+
+\subsection{5.4 Head-to-head with external models on one
+harness}\label{head-to-head-with-external-models-on-one-harness}
 
 DiffractGPT (\texttt{knc6/diffractgpt\_mistral\_chemical\_formula}) at n
 = 1000 (990 parseable outputs), PXRDnet
 (\texttt{therealgabeguo/cdvae\_xrd\_sinc100}) at n = 20 (limited by
-\textasciitilde4 GPU-hr/material), and deCIFer (deCIFer\_v1, conditioned
-on XRD + composition) at n = 300 (298 parseable) re-scored on \emph{our}
-\texttt{StructureMatcher} harness at matching tolerances. Crystalyze's
-checkpoint download is inactive; cite-but-not-reproduced. Unparseable
-external outputs are excluded from those denominators, whereas
-PXRD-Diff's own unindexed patterns count as misses (§4).
+about 4 GPU-hours per material) and deCIFer (deCIFer\_v1, conditioned on
+the pattern and the composition) at n = 300 (298 parseable) were
+re-scored on our \texttt{StructureMatcher} harness at the paper's
+tolerances. These runs and their numbers are unchanged from the first
+revision; they do not depend on any PXRD-Diff component. Crystalyze's
+checkpoint download is inactive, so it is cited but not reproduced.
+Unparseable external outputs are excluded from those denominators,
+whereas every PXRD-Diff miss counts.
 
-\textbf{Table 3.} Reproduced head-to-head on MP-20 test
-(StructureMatcher ltol 0.2, stol 0.3, angle\_tol 5°). The first
-PXRD-Diff row is the learned head, which receives the pattern and
-composition only, as the external models do; the second is the indexer
-control, additionally supplied with the true crystal system (§3.5). Both
-are the v22 checkpoint at three sampling seeds (§5.2). n is the number
-of scored structures; unparseable external outputs are excluded (DGpt 10
-of 1000, deCIFer 2 of 300). The rows set the scale of the diagnostic
-model and are not a competitiveness claim.
+\textbf{Table 4.} Head-to-head on MP-20 test (StructureMatcher ltol 0.2,
+stol 0.3, angle\_tol 5°). The PXRD-Diff rows are this revision's
+checkpoint at three sampling seeds of one training run (n = 3 × 1000
+structure-seeds; Section 5.2). The learned-cell row receives the pattern
+and the unit-cell contents (species and count); deCIFer receives the
+same cell contents, DiffractGPT the reduced formula and PXRDnet neither;
+the indexer row additionally gives its indexer the true crystal system.
+n is the number of scored structures; unparseable external outputs are
+excluded (DiffractGPT 10 of 1000, deCIFer 2 of 300). RMS is the
+\texttt{StructureMatcher} root-mean-square displacement of matched
+structures, normalised by \((V/N)^{1/3}\). The rows set the scale of the
+model and are not a ranking.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3770}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0574}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1639}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2049}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0820}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1148}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Model
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 n
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Match \% (95 \% CI)
+Match \% {[}95 \% CI{]}
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-All-correct \% (95 \% CI)
+All-correct \% {[}95 \% CI{]}
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 sg@0.1 \%
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-RMSD med (Å)
+RMS median
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-PXRD-Diff (v22, learned head; three seeds pooled) & 3000 & 1.9 {[}1.5,
-2.5{]} & 0.0 {[}0.0, 0.1{]} & 1.4 & 0.232 \\
-PXRD-Diff + indexer control, crystal system given (v22; three seeds
-pooled) & 3000 & 1.6 {[}1.2, 2.1{]} & 0.2 {[}0.1, 0.4{]} & 0.3 &
-0.035 \\
+PXRD-Diff, learned cell & 3000 & 40.9 {[}39.2, 42.7{]} & 38.6 {[}36.9,
+40.4{]} & 41.7 & 0.002 \\
+PXRD-Diff, indexer cell, crystal system given (A6) & 3000 & 41.4
+{[}39.6, 43.1{]} & 36.5 {[}34.8, 38.2{]} & 39.5 & 0.005 \\
 DiffractGPT (Choudhary, 2025) & 990 & 18.9 {[}16.6, 21.4{]} & 15.9
-{[}13.8, 18.3{]} & 21.3 & 0.001 \\
+{[}13.7, 18.3{]} & 21.3 & 0.001 \\
 PXRDnet sinc100 (Guo \emph{et al.}, 2025) & 20 & 30.0 {[}14.5, 51.9{]} &
 5.0 {[}0.9, 23.6{]} & 5.0 & 0.011 \\
 deCIFer (Johansen \emph{et al.}, 2025) & 298 & 73.8 {[}68.6, 78.5{]} &
@@ -1050,473 +1142,276 @@ deCIFer (Johansen \emph{et al.}, 2025) & 298 & 73.8 {[}68.6, 78.5{]} &
 \end{longtable}
 }
 
-\textbf{Match rate} (Fig. 4) ranks deCIFer ≫ \{PXRDnet, DGpt\}
-\textgreater{} PXRD-Diff. deCIFer, a concurrent autoregressive CIF-token
-model conditioned on XRD + composition, is the strongest external
-reference at 73.8 \% match / 69.5 \% all-correct (n = 298); its
-all-correct nearly equals its match, the same CIF-token signature seen
-in DGpt. PXRDnet and DGpt are not separated at n = 20. PXRD-Diff, at 1.9
-\%, sits an order of magnitude below all three, as expected for a 3.7
-M-parameter diagnostic model. The \emph{all-correct} ordering need not
-follow match rate: DGpt's all-correct (15.9 \% {[}13.8, 18.3{]}) sits
-close to its match, while PXRDnet's drops from 30 \% match to 5 \%
-all-correct, i.e.~PXRDnet matches structure under loose tolerances but
-rarely recovers the space group, whereas DGpt's CIF-token output appears
-to encode symmetry. \textbf{We flag this as a hypothesis, not a
-finding.} At n = 20 the PXRDnet all-correct estimate (1/20) carries a 95
-\% CI of {[}0.9, 23.6{]}, which overlaps DGpt's {[}13.8, 18.3{]};
-confirming the reversal would require n ≈ 100--200. At the looser
-symprec = 0.2 the gap narrows (PXRDnet 25 \%, DGpt 21.4 \%), so the
-divergence may reflect coordinate noise in a diffusion decode defeating
-tight symmetry detection rather than a failure to recover symmetry. §6
-says why it would matter. \textbf{RMSD} is heavy-tailed for us and
-tight-near-zero for both baselines, suggesting our matches are
-tolerance-stretch rather than coordinate recovery.
+On match rate (Figure 4) deCIFer leads at 73.8 \%, PXRD-Diff's learned
+cell follows at 40.9 \%, and PXRDnet (30.0 \%, n = 20) and DiffractGPT
+(18.9 \%) trail; PXRDnet's interval is too wide to place it against
+either neighbour. Two cautions apply to the PXRD-Diff rows. First, prior
+information: PXRD-Diff and deCIFer receive the unit-cell contents, which
+fix the number of formula units per cell (Section 3.1), DiffractGPT
+receives the reduced formula and PXRDnet predicts the composition
+itself, so PXRD-Diff is favoured over DiffractGPT and PXRDnet and level
+with deCIFer. Its own null-pattern arm shows how much the cell contents
+alone are worth: 34.6 \%, above DiffractGPT and PXRDnet with no pattern
+at all (Section 5.2). Second, PXRD-Diff draws 20 samples per pattern and
+selects one by simulated-pattern agreement, so its inference compute is
+not matched to the single-pass external models. On the pattern itself
+the asymmetry runs the other way: DiffractGPT is conditioned on a
+300-bin pattern (0.3° bins), an order of magnitude coarser than
+PXRD-Diff's 4251-bin input. Training data, output representation and any
+overlap between the external models' training sets and MP-20 test are
+not controlled here.
 
-\textbf{What the gap does and does not reflect.} All four systems are
-given the composition (§3.1). The learned-head row of PXRD-Diff receives
-nothing else; the indexer-control row additionally gives its indexer the
-true crystal system (§3.5), so on prior information that row is
-favoured. On the pattern itself the asymmetry runs the other way:
-DiffractGPT is conditioned on a \textbf{coarse 300-bin pattern} (2θ ∈
-{[}0, 90°{]}, 0.3° bins, rendered as a \texttt{;}-separated string), an
-order of magnitude lower resolution than PXRD-Diff's 4251-bin 0.02°
-input, yet it still reaches 18.9 \%, so the external models do not win
-by seeing more of the pattern. The most conspicuous differences are
-\textbf{capacity} (DiffractGPT is a 7 B-parameter large language model;
-PXRD-Diff is 3.7 M, three orders of magnitude) and \textbf{inference
-compute} (PXRDnet's \textasciitilde35 k-op latent optimisation vs our
-single DDIM pass); training data, output representation and any overlap
-between the external models' training sets and MP-20 test are not
-controlled here.
+For PXRD-Diff, all-correct (38.6 \%) sits close to match (40.9 \%): a
+matched structure almost always has the right space group at symprec
+0.1, and its median RMS displacement is 0.002 of the mean interatomic
+spacing, so matches are essentially exact rather than
+tolerance-stretched. DiffractGPT shows the same pattern (18.9 / 15.9 \%)
+and deCIFer nearly so (73.8 / 69.5 \%); PXRDnet does not (30 \% match, 5
+\% all-correct), but at n = 20 its all-correct interval {[}0.9, 23.6{]}
+overlaps DiffractGPT's, so a difference in space-group recovery between
+the two is a hypothesis, not a finding (Section 6).
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 4. Head-to-head on one harness. Match rate, all-correct and pattern Pearson on MP-20 test materials scored through our StructureMatcher harness; error bars are 95 \% Wilson intervals. PXRD-Diff is the v22 checkpoint with its learned lattice head, no prior beyond composition, three sampling seeds pooled (n = 3 × 1000); its indexer control reaches 1.6 \% and its true-lattice oracle 5.5 \% (§5.2). It sits an order of magnitude below the external systems on match rate; its pattern Pearson (0.18) lies between DGpt's 0.02 and deCIFer's 0.55. The PXRDnet (n = 20) intervals are wide: the DGpt \textgreater{} PXRDnet all-correct ordering is a hypothesis, not an established result (§5.3, §6).}]{fig5_threeway_headline.pdf}}
-\caption{\textbf{Figure 4. Head-to-head on one harness.} Match rate,
-all-correct and pattern Pearson on MP-20 test materials scored through
-\emph{our} \protect\texttt{StructureMatcher} harness; error bars are 95
-\% Wilson intervals. PXRD-Diff is the v22 checkpoint with its learned
-lattice head, no prior beyond composition, three sampling seeds pooled
-(n = 3 × 1000); its indexer control reaches 1.6 \% and its true-lattice
-oracle 5.5 \% (§5.2). It sits an order of magnitude below the external
-systems on match rate; its pattern Pearson (0.18) lies between DGpt's
-0.02 and deCIFer's 0.55. The PXRDnet (n = 20) intervals are wide: the
-DGpt \textgreater{} PXRDnet all-correct ordering is a hypothesis, not an
-established result (§5.3, §6).}\label{fig:threeway}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 4. Head-to-head on one harness. Match rate and all-correct on MP-20 test materials scored through one StructureMatcher harness; error bars are 95 \% Wilson intervals. PXRD-Diff is this revision's checkpoint with its learned cell, no prior beyond the unit-cell contents, three sampling seeds of one training run pooled (n = 3 × 1000). DiffractGPT n = 990, PXRDnet n = 20, deCIFer n = 298. The PXRDnet intervals are wide.}]{fig5_threeway_headline.pdf}}
+\caption{\textbf{Figure 4. Head-to-head on one harness.} Match rate and
+all-correct on MP-20 test materials scored through one
+\protect\texttt{StructureMatcher} harness; error bars are 95 \% Wilson
+intervals. PXRD-Diff is this revision's checkpoint with its learned
+cell, no prior beyond the unit-cell contents, three sampling seeds of
+one training run pooled (n = 3 × 1000). DiffractGPT n = 990, PXRDnet n =
+20, deCIFer n = 298. The PXRDnet intervals are
+wide.}\label{fig:threeway}
 \end{figure}
 
-\emph{Caveats.} PXRDnet's n = 20 intervals (roughly ±20 pp) and the
-preprocessing differences between the three pipelines (identical
-material\_ids, pattern inputs not bit-identical) are bounded in §7.
-
-\subsection{\texorpdfstring{5.4 What did \emph{not}
-work}{5.4 What did not work}}\label{what-did-not-work}
-
-Four interventions did not improve match rate under the conditions
-tested (n ≥ 200); one paragraph each. The two Debye-based interventions
-ran with the submitted form factor (§5.7(a)), and the rerank
-additionally with the indexer fallback (§5.7(c)); neither was rerun, so
-both are recorded as failures of the submitted implementation, not of
-the corrected one. The Wyckoff and distance-loss runs are single seeds
-compared against v13, whose 2.51 \% §7 shows to be a high draw.
-
-\textbf{Top-K Debye rerank (Phase 9.1.4).} Top-5 indexer candidates
-reranked by Debye loss: match 1.6 \% → 1.0 \%, all-correct 0.1 \% → 0.0
-\% at n = 1000. The indexer surfaces more wrong cells faster than rerank
-can filter.
-
-\textbf{Debye-gradient guidance during DDIM (Phase 9.2).}
-Coordinate-channel guidance term
-\(-g \cdot \nabla_{\mathcal{C}} \mathcal{L}_\text{Debye}\), sweep
-\(g \in \{0,0.5,1,2,5\}\) on n = 200: flat 1.0--2.5 \% within noise,
-all-correct 0 \% throughout. Sampling-time Debye gradient is too noisy
-to steer the trajectory, consistent with Segal \emph{et al.} (2026), who
-show the powder-XRD similarity loss landscape is too non-convex for
-direct gradient descent.
-
-\textbf{Wyckoff-letter embeddings (v15, n = 1000).} Each atom received
-an \texttt{nn.Embedding(27,\ 256)} token for its
-\texttt{spglib}-assigned Wyckoff letter. A Wyckoff letter is meaningful
-only within a given space group: the same letter denotes different
-multiplicities, site symmetries and coordinate constraints in different
-groups (Dauter \& Jaskolski, 2010; de la Flor \emph{et al.}, 2023), so
-the embedding carried a label, not a constraint, and nothing in the loss
-or the sampler enforced the fixed or symmetry-related coordinates a
-Wyckoff position implies. The embedding learns (5404 of 6912 entries
-non-zero), but match drops from 2.5 \% to 2.1 \% and lattice prediction
-destabilises (lattice loss \textasciitilde0.6 vs \textasciitilde0.02;
-Fig. 5), presumably because the inflated atom-feature norm shifts the
-lattice-pool input distribution. The negative result is narrow: a
-space-group-agnostic label token does not help and may hurt training
-dynamics; whether symmetry imposed as a constraint, on the coordinates
-or on the space group, would help was not tested.
-
-\begin{figure}
-\centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 5. Wyckoff embedding destabilises lattice prediction. Lattice (a) and coordinate (b) training-loss curves for the distance-aux run (v16), the Wyckoff-embedding run (v15) and their combination (v14), one run each. Adding the Wyckoff embedding inflates the lattice loss by an order of magnitude (\textasciitilde0.6 vs \textasciitilde0.02) while leaving the coordinate loss largely unchanged; the failure is localised to the lattice channel.}]{fig2_training_curves.pdf}}
-\caption{\textbf{Figure 5. Wyckoff embedding destabilises lattice
-prediction.} Lattice (a) and coordinate (b) training-loss curves for the
-distance-aux run (v16), the Wyckoff-embedding run (v15) and their
-combination (v14), one run each. Adding the Wyckoff embedding inflates
-the lattice loss by an order of magnitude (\textasciitilde0.6 vs
-\textasciitilde0.02) while leaving the coordinate loss largely
-unchanged; the failure is localised to the lattice
-channel.}\label{fig:training}
-\end{figure}
-
-\textbf{Distance-matrix aux loss (v16, n = 1000).} Pairwise MLP
-predicting periodic distances, \(\lambda_\text{dist} = 0.01\) (largest
-stable). Loss decreases (final \textasciitilde2.0 vs \textasciitilde10
-random) but match drops 2.5 \% → 1.8 \%; biases features towards
-absolute-distance reconstruction rather than the relative updates
-diffusion needs.
-
-\textbf{Combination (v14).} Wyckoff + distance loss together falls to
-0.8 \% (single seed), below the bare ε baseline; no clean explanation.
-
-\subsection{5.5 Lattice-perturbation
-study}\label{lattice-perturbation-study}
-
-Best predicted-vs-target Pearson is 0.43 (v13, Table 1); the same model
-with \emph{correct} coordinates plugged into the differentiable
-simulator hits 0.97, so the encoder + denoiser leaves about half of the
-pattern-space agreement on the table. This section measures how much
-cell error the sampler tolerates; §5.6 asks whether the lattice is the
-part that is lost.
-
-Perturbing the true cell by Gaussian noise on the lengths (σ\_ang = 0;
-v21, n = 300 per level, single sampling seed;
-\texttt{paper/phase9\_results/cell\_perturb\_sensitivity.json}): at zero
-error match is 2.0 \% (6 / 300) and pattern Pearson 0.52; at a realised
-length error of 0.40 Å match is 0.33 \% (1 / 300) and Pearson 0.05; at
-0.80 Å, 0.33 \% and 0.04; from 0.99 Å upwards, 0 \%. Recovery is
-therefore not graceful, but with six matches at zero error the match
-curve cannot resolve a knee; the tenfold fall in pattern agreement by
-0.4 Å is the resolved signal, and \textasciitilde0.5 Å is used
-throughout as a working tolerance rather than a located threshold. The
-indexer's per-system errors sit on both sides of it: hexagonal 0.53 Å,
-tetragonal and orthorhombic 0.96 Å, cubic 1.14 Å, monoclinic 1.76 Å and
-trigonal 4.62 Å (Fig. 3), which is consistent with the indexer's paired
-gains falling in the hexagonal and tetragonal systems (§5.2), though
-orthorhombic cells of equal accuracy show none.
-
-\subsection{5.6 Why the learned lattice fails: neither the head nor the
-pooling repairs the
-scale}\label{why-the-learned-lattice-fails-neither-the-head-nor-the-pooling-repairs-the-scale}
-
-The natural reading of the 0.007 aux loss, that the lattice is already
-recoverable from the encoder and only the denoiser is at fault, is
-testable, and the tests below do not support it. Two experiments
-(released as \texttt{paper/phase5\_results/} and
-\texttt{paper/phase5b6\_results/}) promote the auxiliary head from a
-training-time regulariser to the inference-time lattice source and
-measure what it actually delivers.
-
-\textbf{Aux head as lattice predictor (no retrain).} Substituting the
-v13 aux head's predicted \((a,b,c,\alpha,\beta,\gamma)\) for the sampled
-lattice channel at n = 1000 gives a length MAE of (1.12, 1.02, 1.38) Å
-and an angle MAE of (13.0°, 11.9°, 17.6°) at \textbf{99.8 \%} cell
-validity, far better conditioned than the diffusion sampler, whose
-predicted cells were near-0 \% valid for v13 (the v22 sampler's cells
-are all valid, §5.2), but still \textasciitilde15 \% relative length
-error. End to end this recovers \textbf{1.2 \%} match (1.3 \% with Phase
-4 ensembling + coordinate refinement) and 0.0 \% all-correct, with
-pattern Pearson collapsing to \textbf{0.013}: a 15 \% length error
-shifts every Bragg reflection by a similar fraction in 2θ, so the
-simulated pattern no longer overlaps the target.
-
-\textbf{Stronger, constrained supervision (retrain).} Bounding the head
-(softplus lengths, sigmoid-scaled angles), raising the aux weight 0.5 →
-5.0, and warm-starting 30 k further steps leaves the MAE essentially
-unchanged (a ≈ 1.11 Å, α ≈ 14°). No head reading \(\mathbf{g}\) recovers
-the absolute scale. The submitted version read this as a property of the
-\emph{pooled global encoding}, on the grounds that the
-\texttt{AdaptiveAvgPool1d(1)} collapse §3.2 identified for coordinates
-would also discard the peak-position fidelity Bragg's-law decoding
-needs; the controlled ablation below tests that reading and does not
-support it. The 0.007 figure is a training-batch loss; on test the same
-head has a 1.3 Å length error (Table 4). A generalisation gap of the
-encoder features is therefore an alternative to the regression reading
-below that a frozen-encoder ablation cannot exclude; the head's
-training-set MAE, not reported here, would separate them, and a direct
-comparison with the convolutional lattice-parameter regressor of
-Chitturi \emph{et al.} (2021) on comparable cells is the natural
-external test.
-
-This reconciles the diagnosis with the indexer result. The 0.007
-normalised aux loss is a \emph{relative} fit, enough to place the
-crystal system (a space-group head on the same encoder reaches 39 \%
-top-1 / 71 \% top-5 across 230 classes, released under
-\texttt{phase5b6\_results/}) but not the absolute scale. The autoindexer
-fixes the hexagonal and tetragonal cases, where peak positions
-over-determine the cell; we read the contrast with the regression heads
-as a difference between explicit index assignment and pointwise
-regression (a hypothesis), consistent with the head-side fixes of Phase
-5 here and the top-K rerank of §5.4 not helping. The ablation below asks
-whether it is the summary, rather than the regression, that fails.
-
-\textbf{Controlled pooling ablation.} The two experiments above vary the
-head and its supervision with the encoder fixed. They do not by
-themselves isolate global average pooling as the cause: the encoder, the
-information content of its representation, the head parameterisation and
-optimisation difficulty remain confounded, as one referee noted. To
-separate them, a controlled ablation holds the encoder, the denoiser,
-the training objective and the schedule fixed and changes only how the
-auxiliary head reads the encoder: (i) the global average pool
-\(\mathbf{g}\) of the submitted version; (ii) a position-aware pooling
-that retains the 2θ coordinate of each feature; (iii) explicit
-peak-position features extracted from the input pattern and concatenated
-to \(\mathbf{g}\). If absolute d-spacings are lost at the pooling stage,
-variants (ii) and (iii) should reduce the \textasciitilde1.1 Å length
-error while (i) does not. Table 4 gives the result on both encoders.
-
-\textbf{Table 4.} Controlled pooling ablation (n = 1000 MP-20 test).
-Three heads trained under an identical loss, AdamW 10⁻³, batch 64,
-sigmoid-bounded outputs, on a frozen encoder: the submitted v21 encoder
-at three epochs and the retrained v22 encoder (§5.2) at ten, one
-training seed per head. Length and angle MAE are means over (a, b, c)
-and (α, β, γ); ``\textless{} 0.5 Å'' is the fraction of structures whose
-mean length error lies below the \textasciitilde0.5 Å tolerance of §5.5;
-the last column substitutes the head's cells into the sampler at three
-seeds (n = 3000 structure-seeds; the full pipeline reaches 1.9 \% and
-the indexer 1.6 \%, Table 2). The checkpoint rows are the head trained
-jointly for 100 k steps, without retraining.
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Head
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Params
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Encoder, epochs
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Length MAE / Å
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Angle MAE / °
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Median length error / Å
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textless{} 0.5 Å
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-End-to-end match \% {[}95 \% CI{]}
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Checkpoint aux head & -- & v21, -- & 1.32 & 15.6 & 0.90 & 0.33 & -- \\
-(i) global average pool \(\mathbf{g}\) & 67 k & v21, 3 & 1.29 & 16.0 &
-0.87 & 0.29 & -- \\
-(ii) position-aware attention pooling & 531 k & v21, 3 & 1.31 & 16.4 &
-0.94 & 0.24 & -- \\
-(iii) explicit peak features + \(\mathbf{g}\) & 209 k & v21, 3 & 1.28 &
-16.1 & 0.88 & 0.28 & -- \\
-Checkpoint aux head & -- & v22, -- & 1.28 & 15.0 & 0.90 & 0.31 & -- \\
-(i) global average pool \(\mathbf{g}\) & 67 k & v22, 10 & 1.29 & 15.5 &
-0.91 & 0.28 & 0.7 {[}0.5, 1.1{]} \\
-(ii) position-aware attention pooling & 531 k & v22, 10 & 1.21 & 15.4 &
-0.88 & 0.29 & 0.5 {[}0.3, 0.9{]} \\
-(ii) position-aware attention pooling & 531 k & v22, 30 & 1.12 & 14.6 &
-0.75 & 0.36 & 0.8 {[}0.5, 1.2{]} \\
-(iii) explicit peak features + \(\mathbf{g}\) & 209 k & v22, 10 & 1.28 &
-15.4 & 0.90 & 0.30 & 1.2 {[}0.9, 1.7{]} \\
-\end{longtable}
-}
-
-The prediction is not borne out on either encoder. On v21 the three arms
-lie within 0.03 Å of one another (\textasciitilde2 \% of the error). On
-v22, with ten epochs, arms (i) and (iii) converge by the seventh epoch
-to 1.29 and 1.28 Å, and arm (ii) reaches 1.21 Å at ten epochs and 1.12 Å
-at thirty, where it is converged (flat over the last six epochs), a 13
-\% reduction. Every arm sits more than 2.2× above the \textasciitilde0.5
-Å tolerance of §5.5, and arm (i) reproduces the checkpoint head on both
-encoders, so the budget suffices to match the baseline. Each head is one
-training seed, so differences of a few hundredths of an ångström between
-arms are not resolved.
-
-End to end, the substituted cells recover 0.7 \%, 0.5 \% and 1.2 \% for
-(i), (ii) and (iii), each below the 1.9 \% of the full pipeline (paired
-McNemar p = 7 × 10⁻⁷, 3 × 10⁻⁹ and 8 × 10⁻³) and the indexer's 1.6 \%,
-with pattern Pearson 0.08 in every arm. The head-level gain of arm (ii)
-does not carry through: its converged thirty-epoch cells recover 0.8 \%
-{[}0.5, 1.2{]} (24 / 3000, 22 of them cubic), level with arm (i). Nearly
-every match obtained through a regression head is a cubic structure (18
-of 22, 16 of 16 and 34 of 37), the one-parameter case; none is hexagonal
-and one (in the thirty-epoch arm) is tetragonal, the systems where the
-indexer's search succeeds (§5.2).
-
-Restoring absolute peak positions to the head therefore does not repair
-the absolute scale, and the submitted reading that global pooling
-discards the d-spacing information is withdrawn. Arm (iii) is the
-informative one: it receives the same peak positions the autoindexer
-reads, yet a head trained to regress six cell parameters did not turn
-them into a cell here. We read this as the peak-to-index assignment, a
-combinatorial step the autoindexer performs by explicit search, not
-being learned by a pointwise-loss regressor. This reading is the
-best-supported one, not a demonstrated cause: it accounts for every
-head-side failure (the two experiments above, the top-K rerank of §5.4),
-for the space-group head's success on relative features and for the
-indexer succeeding exactly where the assignment is over-determined
-(§5.2), but the generalisation-gap alternative raised above is not
-excluded. On this evidence the more promising route to the cell is
-search, or a model that performs the assignment explicitly, rather than
-a different pooling or a better head; once the cell is fixed, the
-denoiser is the limiter (§5.2).
-
-Three caveats remain: the encoder is frozen, so an encoder trained from
-scratch under position-aware pooling could behave differently (not run);
-the heads are trained on the frozen encoder's features rather than
-jointly, so a jointly trained position-aware head is untested; and each
-arm is a single training seed. Runs:
-\texttt{paper/phase15\_results/pooling\_ablation\_v21/},
-\texttt{pooling\_ablation\_v22/}, \texttt{v22\_pool\_*}.
-
-\subsection{5.7 Code audit and
+\subsection{5.5 Code audit and
 corrections}\label{code-audit-and-corrections}
 
-Review of the released code, prompted by two referees, identified three
-implementation errors and, in the systematic check the referees asked
-for, two discrepancies between the text and the released records (items
-d and e). The check compared each equation of §3 with the function
-implementing it, each setting of §4 with the arguments stored in the
-released checkpoints, and each quoted result with its released record.
-Each item is listed with its effect on the numbers in this paper.
+The referees' reading of the released code found (a)--(c) in the first
+round and (f)--(g) in the second. A systematic comparison of the text
+with the released records found (d), (e) and (k): it checked each
+equation of Section 3 against the function implementing it, each setting
+against the arguments stored in the released checkpoint, and each quoted
+number against its released record. This revision's own checks found
+(h)--(j). Items (a)--(e) were corrected in the first revision; (f)--(k)
+are corrected here.
 
 \begin{enumerate}
 \def\labelenumi{(\alph{enumi})}
 \item
-  \emph{Atomic form factor.} The differentiable simulator evaluated
+  \emph{Atomic form factor.} The submitted simulator evaluated
   \(\sum_k a_k \exp(-b_k s^2)\) with coefficients fitted for
-  \(Z - 41.78214\,s^2 \sum_k a_k \exp(-b_k s^2)\) (§3.3). Affected: the
-  Debye training loss in every run with \(\lambda_\text{Debye} > 0\)
-  (v11, v13--v16, v21); the Debye-gradient guidance and top-K rerank of
-  §5.4; and the validation figure. Not affected: all match, all-correct,
-  space-group and RMSD numbers, which \texttt{pymatgen} scores on the
-  predicted structures; the indexer; the oracle; the perturbation study;
-  the aux-head substitution of §5.6; and the external baselines. The
-  module was corrected and re-validated (mean Pearson 0.952 → 0.988 over
-  1000 structures). The production checkpoint was retrained from scratch
-  with the corrected module and the fix of (b), under otherwise
-  identical settings (v22; final EMA loss 0.602 against 0.726); Tables
-  2, 2a and 3 and Fig. 4 now report it at three seeds, and §5.2 gives
-  the paired before/after accounting (learned head 0 / 1949 → 58 / 3000,
-  indexer 46 / 3000 → 48 / 3000, oracle 135 → 165 / 3000; the indexer's
-  lead became a tie). The Phase-4 rows of Table 1 and the §5.4
-  experiments were not rerun (\textasciitilde18 GPU-hours for the six
-  configurations at three seeds); they keep their exploratory labels.
+  \(Z - 41.78214\,s^2 \sum_k a_k \exp(-b_k s^2)\), so for silicon
+  \(f(0) = 5.8\) instead of 14. Corrected in the first revision and
+  re-validated (mean Pearson against \texttt{XRDCalculator} 0.952 →
+  0.988 over 1000 structures). The corrected module is the one used for
+  selection here.
 \item
-  \emph{Debye loss in x₀-residual mode.} The loss was evaluated on the
-  residual tensor rather than on the clean-coordinate estimate (§3.4).
-  Affected: the Debye term of runs v13--v16 and v21. Not affected: the
-  ε-mode runs v10 and v11, and every evaluation-time number. Fixed; the
-  retrained runs of (a) also carry this fix.
+  \emph{Pattern loss in x₀-residual mode.} The submitted training code
+  evaluated the pattern loss on the residual tensor rather than on the
+  clean-coordinate estimate. Corrected in the first revision. The Phase
+  19 model has no pattern loss.
 \item
-  \emph{Indexer fallback.} When the classical indexer returned no cell,
-  the sampling script substituted the true lattice and the pattern was
-  scored as if indexed. This affected 39 of the 1000 test patterns in
-  every indexer run, 117 structure-seeds over three seeds. Recomputing
-  from the released per-structure records, none of the 117 fallback
-  structure-seeds matched, so the submitted McNemar cells (27 fixed, 0
-  broken) and the all-correct cells (4, 0) were unchanged by the
-  fallback. The submitted match rate becomes 46 / 2883 = 1.6 \% {[}1.2,
-  2.1{]} on the indexed structure-seeds, in place of 46 / 3000 = 1.5 \%
-  {[}1.2, 2.0{]}. The v21 checkpoint was not re-sampled under the
-  corrected script; these figures are recomputed from the records of the
-  submitted runs, and they are superseded by the v22 retrain of (a),
-  which is what §5.2 now reports. The script now scores unindexed
-  patterns as misses and records their count. The top-K rerank
-  experiment of §5.4 used the same fallback; because the fallback rows
-  did not match, its 1.0 \% result can only be lower, and its conclusion
-  (no improvement) stands.
+  \emph{Indexer fallback.} In the submitted version, patterns the
+  indexer could not index (39 of 1000) were silently given the true
+  cell. Since the first revision they are scored as misses, and their
+  count is recorded in every run.
 \item
-  \emph{Reported learning rate.} The submitted §4 gave the learning rate
-  as \(5\times10^{-4}\). The arguments stored in the released v21
-  checkpoint give \(10^{-3}\), which is the value that was used; §4 now
-  says so. No result depends on this, but the referees asked for a
-  systematic check of the description against the implementation and
-  this is what it found.
+  \emph{Reported learning rate.} The submitted text gave
+  \(5 \times 10^{-4}\); the stored arguments give \(10^{-3}\). Corrected
+  in the first revision. All Phase 19 settings in Section 3.3 are read
+  from the stored arguments.
 \item
-  \emph{Perturbation-study figures.} The submitted §5.5 quoted match
-  rates (5.6 → 2.0 → 0.5 → 0 \% at n = 200) that do not correspond to
-  the released record of that experiment, which is n = 300 per level
-  with 6, 1, 1 and 0 matches (§5.5); the 5.6 \% was the single-seed
-  oracle figure later replaced by the three-seed 4.5 \%. §5.5 now
-  reports the record, and the ``knee'' of the submitted version is
-  reworded as a working tolerance. No other number depends on it.
+  \emph{Perturbation-study figures.} The submitted text quoted match
+  rates that did not correspond to the released record. Corrected in the
+  first revision; the study itself is now superseded by (h) (Appendix
+  B).
+\item
+  \emph{Reference lattice in the learned-cell mode (second report,
+  question 1).} The earlier denoiser computed its distance features in
+  whatever cell it was handed. Training handed it the reference cell
+  while it denoised that cell's parameters, and in the learned-cell mode
+  the sampler did the same, because
+  \texttt{\_params\_to\_approx\_lattice()} returned its input, the
+  reference cell. The referee's reading of the code is correct, and the
+  learned-cell results of both earlier versions (v21 0 / 1949; v22 58 /
+  3000) were not no-true-lattice measurements. Re-sampling the v22
+  checkpoint with the reference cell excluded, the distances computed in
+  the cell being sampled, gave 58 / 3000 with the same per-structure
+  matches (McNemar 0 / 0), which (h) explains. The Phase 19 model
+  computes no distances; in its learned-cell mode the sampler does not
+  read the cell argument, and a test confirms the sampled structures do
+  not change when that argument is replaced by an all-NaN cell.
+\item
+  \emph{Minimum image (second report, question 2).}
+  \texttt{periodic\_distances()} wrapped each fractional difference
+  component-wise to \([-0.5, 0.5]\) before the Cartesian transform,
+  which is the minimum image only in orthogonal cells. On the 1000 test
+  structures as stored it returned a longer image for 16.2 \% of atom
+  pairs and 6.3 \% of nearest-neighbour distances, in 72.4 \% of the
+  structures (triclinic 97 \%, monoclinic 91 \%, cubic 84 \%, because
+  MP-20 stores many cubic structures as primitive cells with oblique
+  axes); the median overestimate was 1.6 Å, and against
+  \texttt{pymatgen}'s minimum-image distances 14.4 \% of pairs differ on
+  the first 200 structures, the rounded distance never shorter
+  (\texttt{analysis/q2\_min\_image.py}). It affected the earlier
+  denoiser's input features in every run. The function now returns the
+  shortest of the 125 images within ±2 cells and agrees with
+  \texttt{pymatgen} to within 10⁻³ Å on all 1000 test structures and on
+  six synthetic cells, five of them oblique
+  (\texttt{tests/test\_r2\_fixes.py}). The Phase 19 denoiser does not
+  use it: its pair features are Fourier features of fractional
+  differences, which are periodic by construction.
+\item
+  \emph{The earlier coordinate model never trained (found while fixing
+  (f) and (g)).} The fix of (f) changed nothing (above), because the
+  trained denoiser's coordinate output did not depend on its per-atom
+  inputs. On 128 test structures, redrawing the noisy coordinates
+  changed the v22 coordinate output by a relative 7 × 10⁻⁸, randomising
+  the species changed it by 0, and computing the distances in the
+  reference, noisy, 1.5-times-scaled or a distant cell changed it by
+  about 10⁻⁷; v21, the submitted checkpoint, behaved the same
+  (\texttt{analysis/denoiser\_collapse/}). The coordinate loss of every
+  run sat at about 0.07 from step 100 onward, and the identity
+  predictor, which returns the noisy coordinates, scores 0.0719 on the
+  same objective against v22's final 0.0707. The cause is the coordinate
+  diffusion: a unit-variance variance-preserving schedule on a period-1
+  torus. For \(t > 0.188\), 81 \% of training timesteps, the wrapped
+  noise is nearly uniform, so the noisy coordinates carry almost no
+  information about the clean ones; the scaled term
+  \(\sqrt{\bar\alpha}\,\mathbf{F}_0\) is not defined on the torus; and
+  the coordinate embedding was not periodic. The cross-attention to the
+  pattern was saturated as well (entropy 0.03 nats against 8.4 for
+  uniform attention, output about 1900 times the atom state), so every
+  atom of a structure received the same vector. A patched architecture
+  (pre-norm cross-attention, sender masking) failed a pre-set
+  input-sensitivity check at every checkpoint from 2000 to 10 000 steps
+  and diverged. Consequently every PXRD-Diff number of the submitted and
+  first-revised versions measured the sampler's dynamics with best-of-20
+  selection and coordinate refinement in the given or sampled cell, not
+  a learned coordinate model: the Phase 4 ablation, the oracle gap, the
+  indexer comparison, the lattice-perturbation study and the end-to-end
+  numbers of the pooling ablation. They are withdrawn from the main text
+  and kept, labelled as superseded, in Appendix B. The external
+  baselines, the simulator validation, the indexing accuracy and the
+  \(Z_\text{f}\) analysis do not involve the earlier model and stand.
+\item
+  \emph{Coordinate refinement (found in this revision).} The earlier
+  versions refined every selected structure with 200 Adam steps on the
+  fractional coordinates against the pattern loss, learning rate
+  \(10^{-3}\). Adam's normalised step moves each coordinate by about the
+  learning rate per step whatever the gradient, up to about 0.2 in
+  fractional units. Applied to the unrefined null-pattern structures of
+  the first redesign (n = 1000) and re-scored by the same script, it
+  lowered the paper-matcher rate from 27.3 to 14.4 \% (129 structures
+  lost, none gained) and the DiffCSP-matcher rate from 34.0 to 29.7 \%,
+  raised the number of atom pairs closer than 0.5 Å from 1 to 87, and
+  moved the median structure's largest atom by 1.31 Å; at learning rate
+  \(10^{-4}\) the paper-matcher rate was unchanged (27.3 → 27.4 \%) and
+  the DiffCSP-matcher rate rose from 34.0 to 35.0 \%
+  (\texttt{analysis/g3\_diag/refine\_effect.py}). Refinement also made
+  the first redesign's comparison of the learned-cell arm (refined) with
+  the null-pattern arm (not refined) unfair. It was removed before any
+  Phase 19 run, and the first redesign's lattice-source arms are
+  superseded.
+\item
+  \emph{Indexed cells in the conventional setting (found in this
+  revision).} The indexer returns conventional cells and the model works
+  in the stored, mostly primitive cells with their atom lists. Every
+  earlier indexer arm handed the conventional cell to the sampler
+  unchanged, so for every centred lattice the cell was 2, 3 or 4 times
+  too large for the atoms it had to hold. Section 5.3 measures the
+  effect and Section 3.6 gives the correction; both the corrected and
+  the as-run arms are reported.
+\item
+  \emph{Text against records.} The simulation wavelength was labelled Cu
+  Kα₁; it is the weighted Kα mean, 1.54184 Å. The structure count of the
+  simulated dataset is 45 229, not 45 196. The stored MP-20 cells hold
+  at most 20 atoms, and the text said ``per conventional cell'', but
+  they are mostly primitive. The coordinate root-mean-square deviation
+  was reported in ångströms; \texttt{StructureMatcher.get\_rms\_dist}
+  returns it normalised by \((V/N)^{1/3}\), as do CDVAE and DiffCSP, so
+  the all-correct threshold of 0.1 is in those units. And
+  ``composition'' understated the unit-cell contents the model receives
+  (Section 3.1).
 \end{enumerate}
 
-The corrected code, the per-structure records used for (c), the
-re-validation script and a regression test that pins the form-factor
-convention (\texttt{tests/test\_debye\_form\_factor.py}) are in the
-released repository.
+The corrected code, the per-structure records, the audit scripts and the
+tests for (a), (f), (g) and (j)
+(\texttt{tests/test\_debye\_form\_factor.py},
+\texttt{tests/test\_r2\_fixes.py}, \texttt{tests/test\_csp\_model.py},
+\texttt{tests/test\_centring.py}) are in the released repository.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{6. Discussion}\label{discussion}
 
-\textbf{Lattice-recovery bottleneck (the robust result).} A 0.007
-\emph{normalised} aux loss shows \(\mathbf{g}\) carries
-lattice-\emph{relevant} structure, but it is a training-batch, relative
-fit: feeding the aux head's own lattice to the sampler recovers only 1.2
-\% (§5.6), and neither stronger constrained supervision nor restoring
-absolute peak positions to the head reduces its 1.1--1.3 Å test error by
-more than 13 \%, so the pooling reading of the submitted version is
-withdrawn in favour of the regression formulation, offered as a
-hypothesis beside a generalisation-gap alternative (§5.6). The paired
-oracle-vs-learned-head test (134 fixed, 27 broken, p = 3 × 10⁻¹⁸; §5.2)
-is the paper's statistically firmest claim and the one result that
-replicates across the submitted and the corrected checkpoint. The
-Q-space autoindexer, which reads peak positions directly, recovers part
-of the 5.5 \% oracle ceiling on the hexagonal and tetragonal subset;
-with the corrected checkpoint it no longer leads the learned head in
-aggregate, but where it indexes a cell its downstream pattern agreement
-is higher (Pearson 0.41 against 0.18). Top-K rerank failed because the
-then-defective Debye loss did not separate the correct cell from the
-indexer's alternatives, and gradient guidance failed on a loss landscape
-too rough for descent (Segal \emph{et al.}, 2026); neither was rerun
-with the corrected simulator (§5.7). The oracle ceiling is itself only
-5.5 \%, so even a perfect lattice leaves coordinates as a co-limiter
-(§8).
+\textbf{The cell is the bottleneck.} The four lattice sources share
+every weight, every sample budget and every structure, so their
+differences isolate the cell. With the true cell the model matches 79.8
+\% of structure-seeds; generating the cell takes it to 40.9 \%, and the
+paired test is lopsided (1189 gained with the true cell, 21 lost). The
+null-pattern breakdown says the same from the other side: when the
+generated cell is right, its single sample matches 77.9 \% of the time
+under DiffCSP's matcher, against 86.0 \% for the oracle with 20 samples
+under the same matcher, and the generated cell is right for only half
+the structures (Section 5.1). Coordinates are not free: even the oracle
+misses a fifth of the structure-seeds, 388 of its 605 misses
+orthorhombic, monoclinic or triclinic. But recovering the cell is where
+most of the loss occurs.
 
-\textbf{Per-atom anchoring is hard.} PXRD is permutation-invariant; our
-denoiser is permutation-equivariant; there is no symmetry-breaking
-signal that pins atom \(i\) to a specific Wyckoff site. The
-Wyckoff-letter embedding tried to break symmetry at the input with a
-label rather than a constraint, and failed (§5.4). A promising untried
-direction: break symmetry at the \emph{output}: predict an unordered set
-of orbits plus a Hungarian-style matcher.
+\textbf{The pattern adds little beyond the cell contents.} Without the
+pattern the model matches 34.6 \%; with it, 40.9 \%. The unit-cell
+contents carry most of the information the model uses, as they do for
+crystal-structure prediction, and the 6.3 points the pattern adds are
+concentrated in high-symmetry structures. For monoclinic and triclinic
+structures the pattern-conditioned mode does worse than the null-pattern
+mode (Section 5.2). That split is post hoc, and two explanations are
+open: the conditioning may pull the generated cell towards the wrong
+lattice, or the selection among samples, which uses a 256-bin simulated
+pattern, may prefer a wrong cell whose coarse pattern happens to fit.
+The given-cell arms bear on the second: with the cell fixed, the
+selection picks among coordinate samples only, and the oracle's
+low-symmetry rates (61.0 \% monoclinic, 37.3 \% triclinic) are far above
+the learned cell's. We read the result as evidence that the
+pattern-to-cell step is not learned well by this model, not as a
+property of PXRD inversion in general.
 
-\textbf{A measurement hypothesis: match rate may conflate two
-capabilities.} PXRDnet's 30 \% match / 5 \% all-correct vs DGpt's 18.9
-\% / 15.9 \% (Table 3) suggests the two systems recover \emph{structure}
-at broadly comparable rates while differing sharply in \emph{symmetry}
-recovery: DGpt's CIF-token output appears to encode space group in a way
-PXRDnet's coordinate decode does not. The numbers cannot yet support
-this (PXRDnet's all-correct CI {[}0.9, 23.6{]} at n = 20 overlaps
-DGpt's), so we raise it as a \emph{measurement hypothesis} worth testing
-at adequate n.~If true, a single ``match rate'' reported under
-inconsistent tolerances would conflate structure recovery with symmetry
-recovery, and downstream crystallography, where the space group matters
-as much as the coordinates, would be mis-served by it. The contribution
-here is the shared harness that makes such a test possible, not the
-underpowered comparison itself.
+\textbf{A classical cell does as well as the learned one, and is limited
+by indexing.} Supplied with the true crystal system, the classical
+indexer's cells, converted to the primitive setting the model works in,
+give 41.4 \%, level with the learned cell (p = 0.69), and without the
+crystal system 37.7 \%. Where the indexer recovers the cell the model
+matches nearly as often as with the true cell (76.8 against 85.1 \% of
+the same structure-seeds); where it does not, almost never (4.7 \%). The
+indexer's limit is the indexing itself, which fails for about half the
+patterns even with exact peak positions and is weakest for cubic and
+low-symmetry cells (Section 3.6). The learned and the indexed cell
+succeed on different structures (Table 2): the learned cell on cubic
+structures, the indexer in the other systems, and at least one of the
+two matches 59.0 \% of structure-seeds. PXRDGen, which can accept an
+independently determined cell (Li \emph{et al.}, 2025), and XRDSol,
+which takes an indexed cell as input (Yu \emph{et al.}, 2026), build on
+the same observation. On this evidence a generative model gains most
+from a searched cell where the search succeeds and from its own cell
+where it fails; choosing between the two per pattern is the next
+experiment.
 
-\textbf{Niche for small reproducible models.} At 1.9 \% PXRD-Diff sits
-an order of magnitude below much larger systems, and that is the point
-of its size. A small model makes the lattice-recovery failure visible
-and the indexer control trivial to wire in; it trains in under two hours
-and runs inference in seconds, so every experiment here can be repeated.
+\textbf{Measurement.} Two lessons generalise. First, a harness defect
+can make a control look like a negative result: the conventional-cell
+indexer arm scored below the no-pattern arm, and the cause was a
+cell-setting mismatch that zeroed every centred lattice, not the indexer
+(Section 5.3). A per-structure split by an obvious covariate, here the
+ratio of the supplied cell's volume to the stored cell's, exposed it in
+minutes. Second, an internal null arm is a stronger reference than a
+published number. Our backbone missed DiffCSP's published rate, so every
+comparison in Section 5.2 is made against the same network without the
+pattern, paired on the same structures. On the shared harness of Section
+5.4, PXRD-Diff's all-correct rate stays close to its match rate, as
+deCIFer's and DiffractGPT's do, while PXRDnet's falls from 30 \% to 5
+\%; at n = 20 that difference is a hypothesis about how diffusion
+decoders and CIF-token decoders recover symmetry, and the harness is
+what makes it testable.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1525,135 +1420,87 @@ and runs inference in seconds, so every experiment here can be repeated.
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Scope.} Composition given; simulated PXRD only (no instrument
-  response, preferred orientation, asymmetry, background); MP-20 only,
-  with no larger cells, organics, or higher-Z.
+  \textbf{Scope.} The model is given the unit-cell contents, which fix
+  the number of formula units per cell; Section 3.1 shows that number is
+  recoverable from the cell volume once a cell is known. Patterns are
+  ideal simulations (no instrument profile, zero shift, sample
+  displacement, preferred orientation, asymmetry or background), on
+  MP-20 only (at most 20 atoms per cell; no larger cells, organics or
+  disorder).
 \item
-  \textbf{Statistics.} The Phase 4 ablations in Table 1 are single-seed.
-  A multi-seed checkpoint sweep of the ε-vs-x₀-residual contrast (two
-  seeds × five checkpoints, 20 k--100 k, true-lattice n = 1000) shows
-  the reported 2.8× \emph{match-rate} lift does \textbf{not} replicate:
-  pooled match is 1.20 \% (ε) vs 1.35 \% (x₀-residual), and x₀ never
-  exceeds 1.5 \% at any checkpoint, including the 80 k checkpoint that
-  matches the original v13's 79.5 k, so the single-seed 2.51 \% was a
-  high draw, not a checkpoint-selection effect. We therefore demote the
-  \emph{match-rate} lift to a single-seed artefact. What does reproduce
-  is the pattern-Pearson improvement (ε 0.359 vs x₀ 0.403, with disjoint
-  ranges across both seeds), consistent with Table 1. The lattice-input
-  fix remains load-bearing as a training-dynamics result (lattice loss
-  1.0 → 0.02), and the oracle-vs-learned-head gap is the effect that
-  replicates (§5.2). The indexer-vs-learned-head comparison is the
-  cautionary case: significant with the submitted checkpoint (27 fixed,
-  0 broken), a tie with the corrected one (42, 52; p = 0.35), so a
-  paired test at three sampling seeds protects against sampling noise
-  but not against a training defect, or a training-seed draw, that moves
-  one arm (§5.2, §5.7). Each checkpoint (v21, v22) is a single training
-  run; the three seeds of §5.2 and §5.6 are sampling seeds, so
-  training-seed variance of the production model was not measured.
+  \textbf{A weaker backbone than DiffCSP.} The null-pattern anchor
+  failed its pre-registered bar (41.2 \% against 45 \%; DiffCSP 51.5
+  \%), with the generated cell behind most misses (Section 5.1). The
+  learned-cell and null-pattern rates would likely rise with a backbone
+  that reached DiffCSP's rate; the given-cell rates depend less on it.
+  One recipe difference, diffusing six cell parameters rather than the
+  lattice matrix, is untested.
 \item
-  \textbf{Baselines.} PXRDnet n = 20 has a 95 \% Wilson CI of ≈ ±20 pp;
-  the DGpt \textgreater{} PXRDnet all-correct ordering (§5.3/§6) is
-  therefore a hypothesis, not a result. n = 200 needs \textasciitilde33
-  days RTX 5090. Crystalyze checkpoint download is inactive (verified
-  2026-06-01); cited but unreproduced. Patterns are not bit-identical
-  across the three preprocessors (PXRD-Diff 4251-bin 2θ, DGpt 300-bin
-  2θ, PXRDnet 4096-bin Q with sinc² broadening): structures match,
-  patterns do not; we did not quantify the residual preprocessing effect
-  on match rate, and a matched-vs-native re-scoring on a structure
-  subset is the natural check. Parse failures are excluded from the
-  external denominators (DGpt 10 of 1000, deCIFer 2 of 300), whereas
-  PXRD-Diff's unindexed patterns count as misses; overlap between the
-  external models' training sets and MP-20 test was not assessed.
+  \textbf{Statistics.} One training run; the three seeds are sampling
+  seeds, so training-seed variance is not measured. The paired
+  comparisons of the original arms were specified after their pooled
+  rates were seen (the A6 comparisons were fixed beforehand). The
+  DiffCSP-matcher rates are pooled, without paired tests. The per-system
+  splits are post hoc.
 \item
-  \textbf{Indexer realism.} Two assumptions make the indexer's accuracy
-  an optimistic ceiling. (i) \emph{Crystal system.} The main runs supply
-  the true Bravais code to the de-Wolff fit (§3.5); the unknown-system
-  run removes it at a cost of about five percentage points at the
-  indexing stage (48.8 → 43.4 \% strict) and six of 48 downstream
-  matches (1.4 \% against 1.6 \%), so the assumption changes little at
-  either stage. (ii) \emph{Patterns are ideal.} All patterns are clean
-  \texttt{pymatgen} simulations with no zero-point shift,
-  sample-displacement error, or peak asymmetry, precisely the
-  perturbations that drive real-world indexing failure. The 48.8 \%
-  native-indexer match and the downstream 1.6 \% should be read as upper
-  bounds under ideal peak positions. A zero-shift/displacement
-  robustness sweep (n = 300, v20 checkpoint, run before the audit)
-  confirms the concern: the indexer's length-MAE rises from 1.24 Å on
-  those clean patterns (a 300-structure subset; 1.45 Å on the full n =
-  1000) past the v20 learned head's 1.37 Å once displacement or
-  zero-shift exceeds \textasciitilde0.10°, so the indexer's exact cells
-  on high-symmetry patterns depend on well-calibrated input.
+  \textbf{Inference compute.} Twenty samples per pattern with
+  simulated-pattern selection; the external models of Section 5.4 run
+  once per pattern.
 \item
-  \textbf{Idealised conditions and the bottleneck conclusion.} Every
-  pattern is an ideal simulation. Instrument profile, zero shift, sample
-  displacement, preferred orientation and background all move or reshape
-  peaks. Each would further degrade an encoder that already fails to fix
-  absolute d-spacings on clean input. The lattice-recovery bottleneck
-  diagnosis is therefore a lower bound on the difficulty of real data,
-  not an estimate of it. The \textasciitilde0.5 Å tolerance is a
-  property of the sampler under clean cells; under real peak shifts it
-  may move, and the indexer's own degradation past \textasciitilde0.10°
-  suggests the whole curve shifts towards smaller tolerable errors.
+  \textbf{Indexer realism.} The given-system indexer receives the true
+  crystal system, which classical practice must infer; the
+  unknown-system run removes it. Peak positions are exact. A zero-shift
+  and sample-displacement sweep of the indexer alone (n = 300, run for
+  the first revision) raised its mean cell-length error from 1.24 Å on
+  the clean patterns to 1.40 Å at a zero shift of 0.05° and 1.62 Å at a
+  sample displacement of 0.10°, and lowered its strict cell match from
+  50.7 to 43.7 and 35.3 \%, so the indexer's exact cells depend on
+  well-calibrated input. The A6 conversion chooses the lattice centring
+  from the given atom list; with only the formula known, the centring
+  would have to come from systematic absences, which our indexer does
+  not determine. The GSAS-II path for low-symmetry cells is
+  experimental.
 \item
-  \textbf{Perturbation study and ablation heads.} The perturbation study
-  (§5.5) is v21, n = 300 per level, single sampling seed, and was not
-  rerun on v22; the Table 4 heads are one training seed each with no
-  interval on their MAE; the 0.007 aux loss is a training-batch value
-  and the head's training-set error was not measured; an encoder trained
-  from scratch under position-aware pooling was not run.
+  \textbf{External baselines.} PXRDnet is scored on n = 20 (95 \%
+  interval about ±20 points). Patterns are not bit-identical across the
+  three preprocessors (PXRD-Diff 4251-bin 2θ, DiffractGPT 300-bin 2θ,
+  PXRDnet a 4096-point Q grid with sinc² broadening, downsampled to 512
+  bins). Parse failures are excluded from the external denominators but
+  every PXRD-Diff miss counts. Overlap between the external models'
+  training sets and MP-20 test was not assessed.
 \item
-  \textbf{Match metric.} \texttt{StructureMatcher} is run with
-  \texttt{scale=True}, so the headline match rate is invariant to a
-  uniform scaling of the cell and tests cell shape and coordinates; the
-  absolute scale that the lattice discussion concerns enters the results
-  through pattern Pearson and \(R_{wp}\), and through the anisotropic
-  errors of the perturbation study.
-\item
-  \textbf{Indexer (low-symmetry path).} GSAS-II low-symmetry path hangs
-  in \texttt{findBestCell} on real MP-20 mono/tri patterns; shipped
-  behind \texttt{-\/-use-gsas} but experimental.
-\item
-  \textbf{Training.} Debye loss uses ground-truth lattice; a curriculum
-  gradually replacing true with predicted was not tried.
+  \textbf{Match metric.} \texttt{StructureMatcher} runs with
+  \texttt{scale=True}, so the match rate is invariant to a uniform
+  scaling of the cell; the absolute scale enters through pattern Pearson
+  and \(R_{wp}\).
 \end{itemize}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{8. Conclusion}\label{conclusion}
 
-A 3.7 M-parameter conditional diffusion model, used as a diagnostic
-instrument, locates the largest correctable failure in this model's PXRD
-inversion in the recovery of the unit cell from the pattern, upstream of
-the denoiser. The encoder's pooled representation supports a 0.007
-normalised lattice-regression training loss yet delivers a 1.1--1.3 Å
-absolute cell error that no head reading it reduces by more than 13 \%,
-whether constrained, position-aware or handed explicit peak positions;
-the pooling reading is withdrawn, and we read the failure as one of the
-regression formulation, which leaves the peak-to-index assignment
-unsolved (a hypothesis, §5.6). A true-lattice oracle caps match at 5.5
-\% {[}4.7, 6.4{]} (three sampling seeds) against 1.9 \% {[}1.5, 2.5{]}
-for the learned head (paired McNemar p = 3 × 10⁻¹⁸): the cell explains
-the 1.9 → 5.5 \% shortfall, and coordinates cap the rest. A classical
-Q-space autoindexer, supplied with the true crystal system, serves as a
-control: it reaches 1.6 \% {[}1.2, 2.1{]} and, with the corrected
-checkpoint, is not distinguishable from the learned head at three seeds
-(42 fixed, 52 broken, p = 0.35), its gains confined to the hexagonal and
-tetragonal systems where its cell error is smallest. Re-scored on one
-\texttt{StructureMatcher} harness, deCIFer reaches 73.8 \% / 69.5 \%,
-DGpt 18.9 \% / 15.9 \% and PXRDnet 30.0 \% / 5.0 \% (match /
-all-correct); these set the scale of the diagnostic model and are not a
-ranking claim, and the apparent divergence in their space-group recovery
-is a measurement hypothesis the n = 20 PXRDnet sample cannot yet
-confirm. A code audit corrected three implementation errors; retraining
-the production checkpoint under the corrected loss raised the learned
-head from 0 to 1.9 \% and removed the indexer's aggregate lead of the
-submitted version, leaving the oracle gap as the result that replicates.
-The lattice-input fix is load-bearing; the x₀-residual switch improves
-pattern-Pearson but its single-seed match-rate lift did not replicate
-(§7); the remaining interventions did not improve match rate under the
-conditions tested (§5.4). Code, checkpoints, all per-phase JSONs,
-per-structure records, both indexer paths and the differentiable Bragg
-module are released.
+A periodic conditional diffusion model, run in four modes that differ
+only in where the unit cell comes from, locates the main failure of PXRD
+inversion in this model in the recovery of the cell. With the true cell
+it matches 79.8 \% {[}78.4, 81.2{]} of 3000 structure-seeds from MP-20
+test; generating the cell from the pattern gives 40.9 \% {[}39.2,
+42.7{]}, and the paired test gains 1189 structure-seeds with the true
+cell and loses 21. Withholding the pattern gives 34.6 \%, so the pattern
+adds 6.3 points beyond the unit-cell contents, mostly in high-symmetry
+structures. A classical autoindexer supplied with the true crystal
+system, its conventional cells converted to primitive cells, ties the
+learned cell at 41.4 \% {[}39.6, 43.1{]} (p = 0.69; 37.7 \% without the
+crystal system), and the two succeed on different crystal systems. A
+pre-registered anchor against DiffCSP failed (41.2 \% against a 45 \%
+bar), so the backbone is weaker than DiffCSP's and every comparison is
+made against the model's own null arm. Review showed that the coordinate
+model of the earlier versions never trained, which withdraws all of
+their PXRD-Diff numbers, and this revision found and corrected a
+refinement step that destroyed matches and an indexer-arm defect that
+zeroed every centred lattice. On one harness deCIFer, PXRDnet and
+DiffractGPT reach 73.8, 30.0 and 18.9 \%. Code, the checkpoint, the
+pre-registration log with its amendments, all per-structure records and
+both indexer paths are released.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1665,15 +1512,16 @@ editing text under the author's direction. The author reviewed all text,
 and takes full responsibility for their content.
 
 We thank the maintainers of \texttt{pymatgen}, \texttt{spglib}, the
-CDVAE benchmark, GSAS-II, and the upstream maintainers of DiffractGPT
-(\texttt{atomgptlab/atomgpt}), PXRDnet (\texttt{gabeguo/cdvae\_xrd}) and
-deCIFer for releasing checkpoints and code that made the head-to-head
-reproduction in §5.3 possible. Compute was rented from Vast.ai; total
-spend was approximately USD 28 across roughly 40 GPU-hours on RTX 5090
-instances (Phase 4 ablation, Phase 9 retrain + indexer sweeps,
-DiffractGPT n = 1000 inference, PXRDnet n = 20 inference, and the
-revision's retrain, pooling-ablation and unknown-system runs of §5.2,
-§5.6 and §3.5, about 5.5 GPU-hours).
+CDVAE benchmark, DiffCSP, GSAS-II, and the upstream maintainers of
+DiffractGPT (\texttt{atomgptlab/atomgpt}), PXRDnet
+(\texttt{gabeguo/cdvae\_xrd}) and deCIFer for releasing checkpoints and
+code that made this work possible. This work used Anvil at Purdue
+University through allocation CHE260157 from the Advanced
+Cyberinfrastructure Coordination Ecosystem: Services \& Support (ACCESS)
+program, which is supported by U.S. National Science Foundation grants
+\#2138259, \#2138286, \#2138307, \#2137603 and \#2138296. The earlier
+versions of this work used rented RTX 5090 instances on Vast.ai (about
+USD 28).
 
 \section{Author Contributions
 (CRediT)}\label{author-contributions-credit}
@@ -1692,20 +1540,20 @@ This research received no external funding.
 
 \section{Data and Code Availability}\label{data-and-code-availability}
 
-Source code, trained checkpoints, and all per-phase training/evaluation
-logs are openly available in the GitHub repository at
-https://github.com/fronkt/pxrd-diff and archived at Zenodo under the
-concept DOI
+Source code, the pre-registration log with its amendments, the run logs
+and all per-structure evaluation records are openly available in the
+GitHub repository at https://github.com/fronkt/pxrd-diff, and are
+archived with the trained checkpoints at Zenodo under the concept DOI
 \href{https://doi.org/10.5281/zenodo.20738993}{10.5281/zenodo.20738993},
-which resolves to the latest version; the version archived for this
-revision (source at the revised commit, the corrected v22 checkpoint,
-the submitted v21 checkpoint and the pooling-ablation heads) is
-\href{https://doi.org/10.5281/zenodo.22973311}{10.5281/zenodo.22973311}.
-The MP-20 dataset is publicly available via the CDVAE benchmark. All
-experiments reproduce from a single requirements.txt and the scripts/
-pipeline; per-structure evaluation flags are released to support paired
-re-analysis. The corrected simulator, the audit scripts of §5.7 and the
-per-structure records behind Table 2a are included.
+which resolves to the latest version. The version archived for this
+revision (source at the revised commit, the Phase 19 checkpoint and the
+\texttt{paper/phase19\_results/} records) is
+\href{https://doi.org/10.5281/zenodo.24665518}{10.5281/zenodo.24665518}.
+Earlier versions, with the v21 and v22 checkpoints, remain under the
+concept DOI. The MP-20 dataset is publicly available via the CDVAE
+benchmark. All experiments reproduce from \texttt{requirements.txt} and
+the \texttt{scripts/} pipeline; the box scripts that ran them are under
+\texttt{paper/submissions/JAC-R2/box/}.
 
 \section{Ethics Declaration}\label{ethics-declaration}
 
@@ -1716,11 +1564,6 @@ structures from the Materials Project.
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{References}\label{references}
-
-Batatia, I., Kovács, D. P., Simm, G. N. C., Ortner, C. \& Csányi, G.
-(2022). MACE: higher order equivariant message passing neural networks
-for fast and accurate force fields. \emph{Advances in Neural Information
-Processing Systems}, Vol. 35.
 
 Boultif, A. \& Louër, D. (2004). \emph{J. Appl. Cryst.} \textbf{37},
 724--731. DOI: 10.1107/S0021889804014876.
@@ -1737,13 +1580,6 @@ code at \texttt{github.com/atomgptlab/atomgpt}.
 Cuocci, C., Corriero, N., Dell'Aera, M., Falcicchio, A., Rizzi, R. \&
 Altomare, A. (2022). \emph{Comput. Mater. Sci.} \textbf{210}, 111465.
 DOI: 10.1016/j.commatsci.2022.111465.
-
-Dauter, Z. \& Jaskolski, M. (2010). \emph{J. Appl. Cryst.} \textbf{43},
-1150--1171. DOI: 10.1107/S0021889810026956.
-
-de la Flor, G., Kroumova, E., Hanson, R. M. \& Aroyo, M. I. (2023).
-\emph{J. Appl. Cryst.} \textbf{56}, 1824--1840. DOI:
-10.1107/S1600576723009068.
 
 de Wolff, P. M. (1968). \emph{J. Appl. Cryst.} \textbf{1}, 108--113.
 DOI: 10.1107/S002188986800508X.
@@ -1762,6 +1598,10 @@ Guo, J. \& Schwalbe-Koda, D. (2026). Generative inversion of
 spectroscopic data for amorphous structure elucidation.
 arXiv:2603.23210.
 
+Ho, J., Jain, A. \& Abbeel, P. (2020). Denoising diffusion probabilistic
+models. \emph{Advances in Neural Information Processing Systems}, Vol.
+33, 6840--6851.
+
 Jiao, R., Huang, W., Lin, P., Han, J., Chen, P., Lu, Y. \& Liu, Y.
 (2023). Crystal structure prediction by joint equivariant diffusion.
 \emph{Advances in Neural Information Processing Systems}, Vol. 36.
@@ -1770,6 +1610,9 @@ Johansen, F. L., Friis-Jensen, U., Dam, E. B., Jensen, K. M. Ø.,
 Mercado, R. \& Selvan, R. (2025). deCIFer: crystal structure prediction
 from powder diffraction data using autoregressive language models.
 \emph{Transactions on Machine Learning Research} (arXiv:2502.02189).
+
+Křivý, I. \& Gruber, B. (1976). \emph{Acta Cryst.} A\textbf{32},
+297--298. DOI: 10.1107/S0567739476000636.
 
 Lai, Q., Xu, F., Yao, L., Gao, Z., Liu, S., Wang, H., Lu, S., He, D.,
 Wang, L., Zhang, L., Wang, C. \& Ke, G. (2025). \emph{Adv. Sci.}
@@ -1794,17 +1637,9 @@ Chem. Soc.} \textbf{146}, 30340--30348. DOI: 10.1021/jacs.4c10244. Code:
 checkpoint download link is marked ``not yet active'' in the upstream
 README (verified 2026-06-01).
 
-Schütt, K. T., Kindermans, P.-J., Sauceda, H. E., Chmiela, S.,
-Tkatchenko, A. \& Müller, K.-R. (2017). SchNet: a continuous-filter
-convolutional neural network for modeling quantum interactions.
-\emph{Advances in Neural Information Processing Systems}, Vol. 30.
-
 Segal, N., Subramanian, A., Li, M., Miller, B. K. \& Gómez-Bombarelli,
 R. (2026). \emph{Digital Discovery} \textbf{5}, 1590--1599. DOI:
 10.1039/D6DD00017G. (Preprint: arXiv:2512.04036.)
-
-Song, J., Meng, C. \& Ermon, S. (2021). Denoising diffusion implicit
-models. \emph{International Conference on Learning Representations}.
 
 Toby, B. H. \& Von Dreele, R. B. (2013). \emph{J. Appl. Cryst.}
 \textbf{46}, 544--549. DOI: 10.1107/S0021889813003531. Code:
@@ -1831,103 +1666,148 @@ Yang, H., Hao, H., Li, J., Yang, C., Li, W., Tomioka, R. \& Xie, T.
 
 \section{Appendix}\label{appendix}
 
-\subsection{A. Full ablation history}\label{a.-full-ablation-history}
+\subsection{A. Run history}\label{a.-run-history}
 
-For completeness, Table A1 lists every training run discussed in the
-development of this paper, including those that did not make it into the
-main ablation table. Logs and checkpoints for all runs are in the
-released repository under \texttt{runs/}.
+Every training run discussed in the three versions of this paper, with
+what changed and where its results now stand. The logs of the revision
+runs are in the released repository under
+\texttt{paper/submissions/JAC-R1/analysis/} and
+\texttt{paper/submissions/JAC-R2/analysis/}, the released checkpoints
+are in the Zenodo archive (Data and Code Availability), and the
+pre-registration log is \texttt{tasks/todo.md}.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0943}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2075}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2453}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1509}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3019}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Run
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Parameters
+Model
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 What changed
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Result
+Outcome
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Status in paper
+Status
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-v4 & 3.5 M & Global PXRD pooling, additive conditioning & Coord loss
-flat at 3.0 & §3.2 \\
-v5 & 3.7 M & + Multi-resolution cross-attention & Coord 3.0 → 1.0 &
-§3.2 \\
-v6--v9 & 3.7 M & λ\_Debye sweep \{0, 0.1, 1, 10\}, ε-prediction & All
-\textasciitilde1 \% match (within noise) & Appendix B \\
-v10 & 3.7 M & + Lattice-input fix, λ\_Debye = 0 & Lat loss 1.0 → 0.05 &
-Table 1 \\
-v11 & 3.7 M & + Lattice-input fix, λ\_Debye = 1 & Match 0.9 \% & Table
-1 \\
-v12 & 10.1 M & Larger model (d = 384, L = 5), ε-prediction & Stopped at
-18 k; same plateau & §5.1 \\
-v13 & 3.7 M & x₀-residual + lat-fix + Debye λ = 1 & \textbf{2.51 \%
-match (Phase 4 best, true-lat)} & Table 1 \\
-v14 & 3.8 M & v13 + Wyckoff + distance loss & 0.80 \% match & Table 1 \\
-v15 & 3.8 M & v13 + Wyckoff only & 2.10 \% match & Table 1 \\
-v16 & 3.7 M & v13 + distance loss only & 1.80 \% match & Table 1 \\
-v17 & 3.7 M & Phase 5B: constrained lattice head (softplus/sigmoid) +
-space-group head, aux-weight 5.0, +30 k warm-start steps & Lattice MAE
-unchanged (a ≈ 1.11 Å); SG head 39 \% top-1 & §5.6 \\
-v18 -- v20 & 3.7 M & Phase-9 encoder retrains with different
-ResNet/Transformer hybrids and pattern-augmentation curricula & None
-beat v13 by more than noise & §7 (v20) \\
-v21 & 3.7 M & Phase 9 final: v13 architecture + Phase 9 retrain +
-indexer-control support (submitted version; trained with the §5.7 (a)
-and (b) defects) & 0 \% (learned head), 1.6 \% (indexer, crystal system
-given), 4.5 \% (true-lattice oracle), all 3-seed & §5.7 \\
-\textbf{v22} & \textbf{3.7 M} & v21 configuration retrained from scratch
-with the corrected form factor and the corrected x₀-mode Debye loss
-(§5.7) & \textbf{1.9 \% (learned head), 1.6 \% (indexer, crystal system
-given), 5.5 \% (true-lattice oracle), all 3-seed} & Tables 2, 2a, 3 \\
+v4--v9 & earlier denoiser, 3.5--3.7 M & pooling and conditioning
+variants, pattern-loss weight sweep & \textasciitilde1 \% match &
+superseded, Section 5.5(h) \\
+v10--v16 & earlier denoiser, 3.7--3.8 M & lattice-input fix,
+x₀-residual, Wyckoff embedding, distance loss (Phase 4 ablation) &
+0.8--2.5 \% match, true cell & superseded (Appendix B) \\
+v17--v20 & earlier denoiser, 3.7 M & constrained lattice and space-group
+heads; encoder variants & no gain & superseded \\
+v21 & earlier denoiser, 3.7 M & submitted checkpoint & learned 0 / 1949,
+indexer 1.5 \%, oracle 4.5 \% & superseded \\
+v22 & earlier denoiser, 3.7 M & v21 retrained with the form-factor and
+pattern-loss corrections (first revision) & learned 1.9 \%, indexer 1.6
+\%, oracle 5.5 \% & superseded \\
+v23 & earlier denoiser & v22 with the corrections (f) and (g) &
+collapsed as v22 did; stopped at \textasciitilde14 k steps & abandoned,
+Section 5.5(h) \\
+v24 & earlier denoiser, patched & pre-norm cross-attention, sender
+masking & failed the input-sensitivity check at 2 k--10 k steps;
+diverged & abandoned \\
+v30 & periodic denoiser, d = 256 & first redesign (DiffCSP-style
+coordinates, Section 3.2), stored cells, 10 Fourier frequencies, pattern
+dropped for 10 \% of examples & G1 failed, G2 passed, G3 failed (34.0
+\%); lattice-source arms refined & superseded, Section 5.5(i) \\
+Phase 19 & periodic denoiser, d = 384, 14.9 M & Niggli-reduced cells,
+128 Fourier frequencies, pattern dropped for 30 \% of examples, no
+refinement & G3 failed (41.2 \%); lattice-source comparison under A5,
+indexer conversion under A6 & this paper \\
 \end{longtable}
 }
 
-\subsection{B. Hyperparameter
-sensitivity}\label{b.-hyperparameter-sensitivity}
+\subsection{B. Superseded results of the earlier
+model}\label{b.-superseded-results-of-the-earlier-model}
 
-We did not perform a full hyperparameter sweep. Pilot experiments on
-\texttt{d\_model\ ∈\ \{128,\ 256,\ 384\}} and
-\texttt{n\_layers\ ∈\ \{2,\ 3,\ 5\}} showed (256, 3) as a reasonable
-Pareto point. The Debye loss weight was swept \{0, 0.1, 1, 10\} in early
-ε-prediction runs (v6--v9) without measurable effect on match rate; we
-re-fixed it at 1.0 for the x₀-residual runs by analogy.
+The results below were produced by the earlier model, whose coordinate
+channel never trained (Section 5.5(h)); the learned-cell rows also carry
+the reference-lattice leak (f), every row the image error (g), and the
+end-to-end rows the refinement of (i) and, for the indexer, the cell
+setting of (j). They are not evidence about PXRD-Diff as revised. They
+are kept so that a reader of the earlier versions can trace what
+changed; the earlier versions of the paper give the full tables.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Lattice-source comparison (v22, first revision).} Learned head
+  1.9 \% {[}1.5, 2.5{]}, indexer with crystal system 1.6 \% {[}1.2,
+  2.1{]}, indexer without it 1.4 \% {[}1.0, 1.9{]}, true-cell oracle 5.5
+  \% {[}4.7, 6.4{]} (n = 3 × 1000 structure-seeds). The submitted v21
+  checkpoint gave 0 of 1949 scorable learned-head structure-seeds, 1.5
+  \% (46 / 3000) and 4.5 \%. The paired ``oracle gap'' (134 gained, 27
+  lost, p = 3 × 10⁻¹⁸), the learned-head versus indexer tie (42 against
+  52, p = 0.35) and its per-system split were the first revision's
+  central results.
+\item
+  \textbf{Phase 4 ablation (v10--v16, true cell, one training seed
+  each).} Match 0.8--2.5 \%. The ε → x₀-residual switch, whose
+  single-seed match lift did not replicate across seeds, and the
+  lattice-input fix, which lowered the lattice loss from 1.0 to about
+  0.02, were its findings; a Wyckoff-letter embedding destabilised the
+  lattice loss (\textasciitilde0.6 against \textasciitilde0.02).
+\item
+  \textbf{Lattice-perturbation study (v21, n = 300 per level, one
+  sampling seed).} Match fell from 2.0 \% at zero cell-length error to
+  0.33 \% at 0.40 Å, and pattern Pearson from 0.52 to 0.05, the basis of
+  the first revision's \textasciitilde0.5 Å working tolerance.
+\item
+  \textbf{Pooling ablation (v21 and v22 encoders, frozen).} Heads
+  regressing the cell from the global pooled vector, from position-aware
+  attention pooling, or from explicit peak positions reached length MAEs
+  of 1.12--1.31 Å, at most 13 \% below the checkpoint head, and
+  recovered 0.5--1.2 \% end to end. That the regression heads' error did
+  not fall when peak positions were added is a statement about those
+  encoders and heads; its end-to-end numbers are superseded.
+\item
+  \textbf{Failed interventions.} Top-K Debye rerank of indexer cells
+  (1.6 → 1.0 \%), Debye-gradient guidance during sampling (no gain, n =
+  200), Wyckoff embeddings and a distance-matrix auxiliary loss (single
+  seeds, below the baseline).
+\item
+  \textbf{First redesign (v30), lattice-source arms.} Learned 27.0--28.8
+  \%, oracle 68.0--69.3 \%, indexer 16.1--17.1 \%, indexer without
+  crystal system 14.7--15.7 \% (three sampling seeds), null pattern 27.4
+  \% (one seed, unrefined), all paper matcher. Every arm except the null
+  was refined (i), and the indexer arms carry (j).
+\end{itemize}
 
 \subsection{C. Differentiable simulator validation
 details}\label{c.-differentiable-simulator-validation-details}
 
-Pearson correlations between the DiffPXRD module and
+Pearson correlations between the simulator and
 \texttt{pymatgen.XRDCalculator} on the 256-bin coarse grid, first 1000
 MP-20 test structures (per-structure values in
-\texttt{paper/submissions/JAC-R1/analysis/simulator\_revalidation.json};
-script \texttt{revalidate\_simulator.py}). ``Submitted'' is the bare
-Gaussian sum of the submitted version; ``corrected'' is the pymatgen
-convention of §3.3. The \(\le 5\) range is the training configuration;
-the \(\le 10\) range is the default of
-\texttt{scripts/04\_verify\_debye.py}, behind the 0.962 reported in the
-submitted version.
+\texttt{simulator\_revalidation.json} and the script
+\texttt{revalidate\_simulator.py}, both in
+\texttt{paper/submissions/JAC-R1/analysis/}). ``Submitted'' is the bare
+Gaussian sum of the submitted version; ``corrected'' is the
+\texttt{pymatgen} convention of Section 3.5. The \(\le 5\) range is the
+configuration used for selection; the \(\le 10\) range is the default of
+\texttt{scripts/04\_verify\_debye.py}.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2683}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1585}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0732}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1220}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1220}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1098}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1463}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Reflection range
@@ -1976,20 +1856,25 @@ checklist}\label{d.-reproducibility-checklist}
 \begin{itemize}
 \tightlist
 \item[$\boxtimes$]
-  Hyperparameters specified (§4, Implementation)
+  Hyperparameters specified, read from the stored checkpoint arguments
+  (Section 3.3)
 \item[$\boxtimes$]
-  Datasets and splits specified (§4, Dataset; canonical CDVAE MP-20)
+  Dataset and split specified (Section 4; canonical CDVAE MP-20,
+  Niggli-reduced cells)
 \item[$\boxtimes$]
-  Evaluation protocol specified (§4, Evaluation)
+  Evaluation protocol specified, both matchers (Section 4)
 \item[$\boxtimes$]
-  Random seeds: training seed 42 for every run (one training run per
-  configuration); sampling seeds 0, 1, 2 for §5.2, §5.6 and Table 3;
-  pilot variance ≈ 0.5 \% match-rate absolute
+  Seeds: training seed 0 (one training run); sampling seeds 0, 1, 2 for
+  every arm
 \item[$\boxtimes$]
-  Compute environment: PyTorch 2.x, CUDA 12.x, single RTX 5090; Python
-  3.12
+  Pass criteria and amendments fixed before the runs they govern
+  (\texttt{tasks/todo.md})
 \item[$\boxtimes$]
-  Code, checkpoints, logs, and full training scripts released
+  Compute environment: PyTorch 2.8 (A100, training start) and 2.7 (L40S,
+  the rest of training and all sampling), CUDA 12.8, Python 3.12
+\item[$\boxtimes$]
+  Code, checkpoint, box scripts, per-structure records and analysis
+  scripts released
 \end{itemize}
 
 \end{document}
