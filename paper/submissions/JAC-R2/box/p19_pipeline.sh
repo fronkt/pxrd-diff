@@ -171,4 +171,14 @@ for s in 0 1 2; do
     run_arm "p19_indexer_s$s" --n-samples 20 --seed "$s" --lat-from-index "$IDX" || fails=$((fails+1))
     run_arm "p19_indexer_unknown_s$s" --n-samples 20 --seed "$s" --lat-from-index "$UNK" || fails=$((fails+1))
 done
-finish "G4 done, $fails failed arms"
+# ---- 5. A6 (Frank 2026-11-29): the indexer arms rerun with primitive candidate cells -----------
+# (scripts/09c_index_centring.py; <= 4 cells x 5 samples = 20 per pattern, cycle-padded, best by
+# Debye Pearson). The as-run G4 indexer arms above are kept; these are the post-hoc bug-fix arms.
+A6G=paper/phase19_results/index_cells_a6_given.json
+A6U=paper/phase19_results/index_cells_a6_unknown.json
+A6=(--n-samples 20 --samples-per-cell 5 --topk-pad cycle)
+for s in 0 1 2; do
+    run_arm "p19a6_indexer_s$s" "${A6[@]}" --seed "$s" --lat-from-index-topk "$A6G" || fails=$((fails+1))
+    run_arm "p19a6_indexer_unknown_s$s" "${A6[@]}" --seed "$s" --lat-from-index-topk "$A6U" || fails=$((fails+1))
+done
+finish "G4/A6 done, $fails failed arms"

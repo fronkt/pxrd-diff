@@ -11,10 +11,10 @@ every version of the indexer arm (hat5032 v1, R1 v22, Phase 18 v30, Phase 19 G4)
 Sections (n = 1000 test materials; arms pooled over seeds 0-2, paper matcher):
   1. match rate by k = V(indexed cell) / V(dataset cell), all Phase 19 arms + the Phase 18 indexer;
   2. k by the true lattice centring (space-group letter of the stored structure);
-  3. a no-truth fix, checked offline: pick k from the composition-estimated volume
-     (z_from_volume.json element volumes) among the centrings the crystal system allows, convert
-     the conventional cell to each primitive candidate with that k, Niggli-reduce, and count how
-     often a candidate equals the dataset cell (Lattice.find_mapping, ltol 0.02, atol 1 deg).
+  3. the A6 no-truth fix (src/pxrd_diff/centring.py), checked offline: pick k from the
+     composition-estimated volume among the centrings the crystal system (given) or the cell metric
+     (unknown) allows, convert the conventional cell to each primitive candidate with that k,
+     Niggli-reduce, and count how often a candidate equals the dataset cell (find_mapping, 2 %, 1 deg).
 
 Usage: python indexer_breakdown.py REPO OUT_JSON
 """
@@ -31,6 +31,9 @@ import pandas as pd
 from pymatgen.core import Lattice, Structure
 from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 
+sys.path.insert(0, str(Path(sys.argv[1]) / "src"))
+from pxrd_diff.centring import CENTRING_BASIS, ALLOWED, METRIC_ALLOWED, primitive_candidates, reduced, same_lattice  # noqa: E402
+
 warnings.filterwarnings("ignore")
 REPO = Path(sys.argv[1])
 P19, P18 = REPO / "paper/phase19_results", REPO / "paper/phase18_results"
@@ -39,25 +42,6 @@ GIVEN = REPO / "paper/phase9_results/index_benchmark_v2_native.json"       # ind
 UNKNOWN = REPO / "paper/phase15_results/index_cells_test1000_unknown.json"  # indexer-unknown arm
 EV = json.loads((REPO / "paper/submissions/JAC-R2/analysis/z_from_volume.json").read_text())[
     "summary"]["element_volumes_A3"]
-
-H = 0.5
-CENT = {  # rows = primitive basis vectors in conventional fractional coordinates
-    "P": np.eye(3),
-    "I": np.array([[-H, H, H], [H, -H, H], [H, H, -H]]),
-    "F": np.array([[0, H, H], [H, 0, H], [H, H, 0]]),
-    "C": np.array([[H, H, 0], [-H, H, 0], [0, 0, 1]]),
-    "A": np.array([[1, 0, 0], [0, H, H], [0, -H, H]]),
-    "B": np.array([[H, 0, H], [0, 1, 0], [-H, 0, H]]),
-    "R": np.array([[2 / 3, 1 / 3, 1 / 3], [-1 / 3, 1 / 3, 1 / 3], [-1 / 3, -2 / 3, 1 / 3]]),  # obverse
-}
-MULT = {"P": 1, "I": 2, "F": 4, "C": 2, "A": 2, "B": 2, "R": 3}
-ALLOWED = {"cubic": "PIF", "tetragonal": "PI", "orthorhombic": "PCABIF", "hexagonal": "P",
-           "trigonal": "PR", "monoclinic": "PCAI", "triclinic": "P"}
-
-
-def same_cell(a: Lattice, b: Lattice) -> bool:
-    return a.find_mapping(b, ltol=0.02, atol=1.0) is not None
-
 
 def k_bin(v_idx: float, v_ds: float) -> str:
     k = v_idx / v_ds
@@ -108,34 +92,27 @@ out["k_by_centring"] = {c: dict(v) for c, v in sorted(sec2.items())}
 out["stored_cell_primitive"] = n_prim
 
 # ---- 3. offline check of the no-truth centring fix ------------------------------------
-def fix_check(cells: dict, system_key: str) -> dict:
+def fix_check(cells: dict, system_key: str, table: dict) -> dict:
     t = Counter()
     for m, s in ds.items():
         r = cells.get(m)
         if not r or not r.get("pred_params"):
             t["not_indexed"] += 1
             continue
-        true = s.lattice.get_niggli_reduced_lattice()
+        true = reduced(s.lattice)
         conv = Lattice.from_parameters(*r["pred_params"])
-        allowed = ALLOWED[r[system_key]]
-        t["as_run_cell_correct"] += same_cell(conv.get_niggli_reduced_lattice(), true)
+        t["as_run_cell_correct"] += same_lattice(reduced(conv), true)
         v_est = sum(EV[str(sp)] for sp in s.species)            # composition only
-        k = min({MULT[c] for c in allowed}, key=lambda k: abs(np.log(conv.volume / k / v_est)))
-        cands = []
-        for c in allowed:
-            if MULT[c] == k:
-                p = Lattice(CENT[c] @ conv.matrix).get_niggli_reduced_lattice()
-                if not any(same_cell(p, q) for q in cands):
-                    cands.append(p)
+        _, cands = primitive_candidates(r["pred_params"], r[system_key], v_est, table)
         t[f"n_candidates={len(cands)}"] += 1
-        t["fixed_cell_correct"] += any(same_cell(p, true) for p in cands)
+        t["fixed_cell_correct"] += any(same_lattice(Lattice.from_parameters(*c["params"]), true) for c in cands)
         t["upper_bound_any_centring"] += any(
-            same_cell(Lattice(CENT[c] @ conv.matrix).get_niggli_reduced_lattice(), true) for c in allowed)
+            same_lattice(reduced(Lattice(CENTRING_BASIS[c] @ conv.matrix)), true) for c in table[r[system_key]])
     return dict(sorted(t.items()))
 
 
-out["fix_check"] = {"given_system": fix_check(given, "system"),
-                    "unknown_system": fix_check(unknown, "pred_system")}
+out["fix_check"] = {"given_system": fix_check(given, "system", ALLOWED),
+                    "unknown_system": fix_check(unknown, "pred_system", METRIC_ALLOWED)}
 
 Path(sys.argv[2]).write_text(json.dumps(out, indent=1))
 names = list(arms)

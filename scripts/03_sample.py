@@ -175,6 +175,10 @@ def main():
                     help="Phase 9.1.4: samples per candidate cell. With "
                          "--lat-from-index-topk this overrides --n-samples; "
                          "total candidates per pattern = K * samples-per-cell.")
+    ap.add_argument("--topk-pad", choices=["repeat", "cycle"], default="repeat",
+                    help="--lat-from-index-topk with fewer than K cells for a pattern: 'repeat' "
+                         "the last cell (Phase 9.1.4) or 'cycle' through the cells (A6, "
+                         "scripts/09c_index_centring.py), which splits the budget evenly.")
     # ---- Phase 9.2 -----------------------------------------------------------
     ap.add_argument("--guide-scale", type=float, default=0.0,
                     help="Phase 9.2: Debye-gradient guidance strength. 0 = "
@@ -504,8 +508,6 @@ def main():
     index_topk_lat_params = None      # (B, K, 6)
     index_topk_lat_matrix = None      # (B, K, 3, 3)
     use_index_topk = bool(args.lat_from_index_topk) and not args.true_lattice
-    if use_index_topk and niggli:
-        sys.exit("--lat-from-index-topk is not wired for niggli checkpoints")
     if use_index_topk:
         with open(args.lat_from_index_topk) as f:
             topk_rows = json.load(f).get("rows", [])
@@ -532,10 +534,13 @@ def main():
             index_covered[bi] = True
             n_cov_topk += 1
             for ki in range(K):
-                # repeat last cell if fewer than K candidates
-                ci = min(ki, len(cands) - 1)
-                index_topk_lat_params[bi, ki] = torch.tensor(
-                    cands[ci]["params"], dtype=torch.float32, device=device)
+                # fewer than K candidates: repeat the last cell (Phase 9.1.4) or cycle through
+                # them (A6: the sample budget is split as evenly as K slots allow)
+                ci = ki % len(cands) if args.topk_pad == "cycle" else min(ki, len(cands) - 1)
+                p = cands[ci]["params"]
+                if niggli:   # same reduction as the single-cell path; idempotent on reduced cells
+                    p = list(Lattice.from_parameters(*p).get_niggli_reduced_lattice().parameters)
+                index_topk_lat_params[bi, ki] = torch.tensor(p, dtype=torch.float32, device=device)
         print(f"  coverage: {n_cov_topk}/{B} patterns "
               f"({100.0 * n_cov_topk / B:.1f}%); uncovered patterns "
               f"{'scored as MISS' if args.index_fallback == 'miss' else 'use true cell × K (legacy)'}")
@@ -890,6 +895,7 @@ def main():
                 "index_fallback": args.index_fallback,
                 "n_index_fallback_miss": len(index_miss_mids),
                 "samples_per_cell": args.samples_per_cell,
+                "topk_pad": args.topk_pad,
                 "sg_constrain_lat": args.sg_constrain_lat,
                 "noise_aug_eval": args.noise_aug_eval,
                 "n_samples": args.n_samples,
