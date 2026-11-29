@@ -402,6 +402,91 @@
      0.391
     ]
    }
+  },
+  "p19a6_indexer": {
+   "match": {
+    "x": 1241,
+    "n": 3000,
+    "pct": 41.37,
+    "ci": [
+     39.62,
+     43.14
+    ]
+   },
+   "all_correct": {
+    "x": 1094,
+    "n": 3000,
+    "pct": 36.47,
+    "ci": [
+     34.76,
+     38.21
+    ]
+   },
+   "match_by_system": {
+    "trigonal": 104,
+    "cubic": 392,
+    "tetragonal": 244,
+    "hexagonal": 207,
+    "orthorhombic": 236,
+    "monoclinic": 58
+   },
+   "match_diffcsp": {
+    "x": 1430,
+    "n": 3000,
+    "pct": 47.67,
+    "ci": [
+     45.88,
+     49.46
+    ],
+    "per_seed": [
+     0.481,
+     0.469,
+     0.48
+    ]
+   }
+  },
+  "p19a6_indexer_unknown": {
+   "match": {
+    "x": 1131,
+    "n": 3000,
+    "pct": 37.7,
+    "ci": [
+     35.98,
+     39.45
+    ]
+   },
+   "all_correct": {
+    "x": 999,
+    "n": 3000,
+    "pct": 33.3,
+    "ci": [
+     31.64,
+     35.01
+    ]
+   },
+   "match_by_system": {
+    "cubic": 366,
+    "orthorhombic": 218,
+    "hexagonal": 176,
+    "trigonal": 84,
+    "tetragonal": 221,
+    "monoclinic": 62,
+    "triclinic": 4
+   },
+   "match_diffcsp": {
+    "x": 1315,
+    "n": 3000,
+    "pct": 43.83,
+    "ci": [
+     42.07,
+     45.62
+    ],
+    "per_seed": [
+     0.44,
+     0.433,
+     0.442
+    ]
+   }
   }
  },
  "pairs": {
@@ -452,6 +537,36 @@
    "a_only": 148,
    "b_only": 73,
    "p": 5.051957345285684e-07
+  },
+  "p19a6_indexer vs p19_learned": {
+   "n_pairs": 3000,
+   "a_only": 542,
+   "b_only": 528,
+   "p": 0.6910758399049858
+  },
+  "p19_oracle vs p19a6_indexer": {
+   "n_pairs": 3000,
+   "a_only": 1188,
+   "b_only": 34,
+   "p": 5.546199509075556e-302
+  },
+  "p19a6_indexer vs p19_indexer": {
+   "n_pairs": 3000,
+   "a_only": 567,
+   "b_only": 2,
+   "p": 1.6785035625519095e-166
+  },
+  "p19a6_indexer_unknown vs p19a6_indexer": {
+   "n_pairs": 3000,
+   "a_only": 50,
+   "b_only": 160,
+   "p": 1.2944337425691238e-14
+  },
+  "p19a6_indexer_unknown vs p19_learned": {
+   "n_pairs": 3000,
+   "a_only": 491,
+   "b_only": 587,
+   "p": 0.003790477399479096
   }
  }
 }

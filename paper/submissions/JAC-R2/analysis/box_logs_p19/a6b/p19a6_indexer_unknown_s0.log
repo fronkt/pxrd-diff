@@ -1,0 +1,86 @@
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Loaded checkpoint: step=100000, d_model=384, predict_x0=False, lat_head=Aux, sg_head=False
+Phase 4.1: ensemble n_samples=20, eta=0.0
+Phase 19: Niggli-reduced cells (checkpoint trained with niggli); supplied indexer cells are reduced too
+Model family csp: PC sampler, 1000 levels, step_lr=1e-05, null_pattern=False
+Aux-head lattice MAE vs true (a,b,c in Å, α,β,γ in °):
+  a=0.596  b=0.640  c=1.134  α=8.32  β=6.61  γ=8.20
+Aux-head lattice validity: 1000/1000 (100.0%)
+Phase 9.1.4: top-K rerank — K_max=4, K_observed=[1, 4], M=5 samples per cell → 20 candidates per pattern
+  coverage: 1000/1000 patterns (100.0%); uncovered patterns scored as MISS
+Ensemble: 1000 patterns x 20 candidates in chunks of 50 (20 chunks)
+  chunk 2/20 done (sample=2863.0s  select=2.4s  refine=0.0s)
+  chunk 4/20 done (sample=5720.4s  select=2.6s  refine=0.0s)
+  chunk 6/20 done (sample=8546.7s  select=2.9s  refine=0.0s)
+  chunk 8/20 done (sample=11422.5s  select=3.1s  refine=0.0s)
+  chunk 10/20 done (sample=14277.1s  select=3.3s  refine=0.0s)
+  chunk 12/20 done (sample=17181.9s  select=3.6s  refine=0.0s)
+  chunk 14/20 done (sample=19989.7s  select=3.7s  refine=0.0s)
+  chunk 16/20 done (sample=22855.2s  select=4.0s  refine=0.0s)
+  chunk 18/20 done (sample=25683.0s  select=4.2s  refine=0.0s)
+  chunk 20/20 done (sample=28505.5s  select=4.4s  refine=0.0s)
+Total: sample=28505.5s  select=4.4s  refine=0.0s
+Selected-candidate pearson: mean=0.561 median=0.663
+Phase 9.1.4 picked-cell distribution: rank0: 254 (25.4%)  rank1: 247 (24.7%)  rank2: 258 (25.8%)  rank3: 241 (24.1%)
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+        mp-10009  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=18.182  pearson=0.266  all=N
+      mp-1218989  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=21.347  pearson=0.147  all=N
+      mp-1225695  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=20.059  pearson=-0.007  all=N
+      mp-1220884  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=6.887  pearson=0.676  all=N
+      mp-1224266  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=12.094  pearson=0.167  all=N
+      mp-1002572  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=13.875  pearson=0.647  all=N
+       mp-626680  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=19.336  pearson=-0.006  all=N
+      mp-1228956  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=11.836  pearson=0.091  all=N
+      mp-1219335  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=0.448  pearson=0.972  all=N
+      mp-1219027  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=13.304  pearson=0.167  all=N
+       mp-867922  comp=Y  sg@0.1=Y  rmsd=0.000  rwp=20.849  pearson=-0.006  all=Y
+         mp-4073  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=21.505  pearson=-0.015  all=N
+        mp-11131  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=10.392  pearson=0.157  all=N
+      mp-1215627  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=23.106  pearson=0.220  all=N
+      mp-1223834  comp=Y  sg@0.1=Y  rmsd=0.028  rwp=0.245  pearson=0.991  all=Y
+      mp-1516449  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=17.354  pearson=0.345  all=N
+      mp-1225183  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=11.987  pearson=0.380  all=N
+      mp-1094830  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=14.216  pearson=0.049  all=N
+       mp-849335  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=18.855  pearson=0.009  all=N
+       mp-758558  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=5.156  pearson=0.728  all=N
+      mp-1207672  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=24.214  pearson=0.376  all=N
+         mp-2452  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=15.683  pearson=0.417  all=N
+        mp-12398  comp=Y  sg@0.1=Y  rmsd=0.004  rwp=0.206  pearson=0.995  all=Y
+      mp-1101094  comp=Y  sg@0.1=Y  rmsd=0.016  rwp=0.283  pearson=0.990  all=Y
+      mp-1218090  comp=Y  sg@0.1=Y  rmsd=0.010  rwp=0.192  pearson=0.995  all=Y
+       mp-972370  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=25.514  pearson=-0.002  all=N
+      mp-1224851  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=10.957  pearson=0.124  all=N
+      mp-1222864  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=1.904  pearson=0.891  all=N
+      mp-1189226  comp=Y  sg@0.1=Y  rmsd=0.011  rwp=0.350  pearson=0.984  all=Y
+      mp-1225753  comp=Y  sg@0.1=N  rmsd=  NaN  rwp=10.883  pearson=-0.019  all=N
+spglib: ssm_get_exact_positions failed.
+spglib: get_bravais_exact_positions_and_lattice failed.
+spglib: ssm_get_exact_positions failed.
+spglib: get_bravais_exact_positions_and_lattice failed.
+spglib: ssm_get_exact_positions failed.
+spglib: get_bravais_exact_positions_and_lattice failed.
+spglib: ssm_get_exact_positions failed.
+spglib: get_bravais_exact_positions_and_lattice failed.
+spglib: ssm_get_exact_positions failed.
+spglib: get_bravais_exact_positions_and_lattice failed.
+Wrote per-sample flags to paper/phase19_results/p19a6_indexer_unknown_s0.per_sample.jsonl.tmp
+Wrote 1000 predicted structures to paper/phase19_results/p19a6_indexer_unknown_s0.structs.jsonl
+
+--- Aggregate Metrics ---
+                               n: 1000
+          composition_match_rate: 1.0000
+                       rmsd_mean: 0.0152
+                     rmsd_median: 0.0051
+   match_rate (StructureMatcher): 0.3800
+                        rwp_mean: 8.6847
+                    pearson_mean: 0.5311
+            headline_all_correct: 0.3320
+                   sg_match@0.01: 0.1080
+                   sg_match@0.05: 0.3110
+                    sg_match@0.1: 0.3690
+                    sg_match@0.2: 0.3940
+                   n_unbuildable: 0
+
+Wrote aggregate metrics to paper/phase19_results/p19a6_indexer_unknown_s0.json

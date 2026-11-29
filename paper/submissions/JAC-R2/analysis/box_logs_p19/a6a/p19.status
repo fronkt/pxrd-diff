@@ -1,0 +1,5 @@
+2026-11-29T09:54:44Z start commit fbc7097 A6:  cap 11 h gpu NVIDIA L40S
+2026-11-29T09:54:44Z A5: G3 below its bar (0.412 < 0.45); G4 runs anyway: A6 Frank 2026-11-29 (indexer arms with primitive candidate cells, Phase 19 ckpt; G3 reported failed)
+2026-11-29T09:54:44Z p19a6_indexer_s0 start
+2026-11-29T19:05:26Z p19a6_indexer_s0 done Total: sample=32939.8s  select=3.1s  refine=0.0s  diffcsp 0.481
+2026-11-29T19:05:27Z RUN_DONE (G4/A6 done, 0 failed arms)

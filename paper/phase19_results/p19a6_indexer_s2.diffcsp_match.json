@@ -1,0 +1,12 @@
+{
+ "n": 1000,
+ "n_pred": 961,
+ "matches": 480,
+ "match_rate": 0.48,
+ "rms_mean": 0.058761831479754084,
+ "tolerances": {
+  "stol": 0.5,
+  "ltol": 0.3,
+  "angle_tol": 10.0
+ }
+}
