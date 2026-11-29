@@ -308,8 +308,6 @@ def fig4_indexer_bench():
     bar_colors = [CB["green"] if v <= 1.0 else CB["orange"] if v <= 2.0 else CB["red"]
                   for v in lenmae_plot]
     ax.bar(x, lenmae_plot, color=bar_colors, edgecolor="white", linewidth=0.6, zorder=3)
-    ax.axhline(overall["v20_learned_head_len_mae"], color=CB["black"], lw=1.0, ls=":",
-               zorder=2, label=f"v20 learned head = {overall['v20_learned_head_len_mae']:.2f} Å")
     ax.axhline(overall["overall_len_mae"], color=CB["red"], lw=1.0, ls="--", zorder=2,
                label=f"overall = {overall['overall_len_mae']:.2f} Å")
     ax.set_xticks(x)
@@ -364,7 +362,11 @@ def fig5_threeway_headline():
     def load(name):
         return json.loads((ROOT / "phase9_results" / name).read_text())
 
-    ours = json.loads((ROOT / "phase15_results" / "v22_learned_pooled.json").read_text())
+    # JAC R2: this revision's checkpoint, learned cell, three sampling seeds pooled (equal n per seed)
+    p19 = [json.loads((ROOT / "phase19_results" / f"p19_learned_s{s}.json").read_text()) for s in (0, 1, 2)]
+    ours = {"n": sum(a["n"] for a in p19),
+            "match_rate (StructureMatcher)": sum(a["match_rate (StructureMatcher)"] for a in p19) / 3,
+            "headline_all_correct": sum(a["headline_all_correct"] for a in p19) / 3}
     dgpt = load("baseline_diffractgpt_n1000.json")
     pxnt = load("baseline_pxrdnet_sinc100_n20.json")
     dcif = json.loads((ROOT / "phase13_results" / "baselines" / "decifer_n300.json").read_text())
@@ -372,7 +374,7 @@ def fig5_threeway_headline():
     # (display label, n-string, data, colour)
     systems = [  # DGpt = DiffractGPT (abbreviation defined in §1); n = 3000 is 3 seeds × 1000
         ("PXRD-Diff\n(ours)", "n = 3000", ours, CB["blue"]),
-        ("DGpt",              "n = 990",  dgpt, CB["orange"]),
+        ("DiffractGPT",       "n = 990",  dgpt, CB["orange"]),
         ("PXRDnet",           "n = 20",   pxnt, CB["green"]),
         ("deCIFer",           "n = 298",  dcif, CB["purple"]),
     ]
@@ -384,10 +386,9 @@ def fig5_threeway_headline():
     metrics = [
         ("Match rate (%)",         "(a) Match rate",  "match_rate (StructureMatcher)", True),
         ("All-correct (%)",        "(b) All-correct", "headline_all_correct",          True),
-        ("Pearson (pred vs true)", "(c) Pearson",     "pearson_mean",                  False),
     ]
 
-    fig, axes = plt.subplots(1, 3, figsize=(7.4, 3.0), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.0, 3.0), constrained_layout=True)
     x = np.arange(len(systems))
 
     for ax, (ylabel, title, key, pct) in zip(axes, metrics):
@@ -425,10 +426,55 @@ def fig5_threeway_headline():
     _save(fig, "fig5_threeway_headline")
 
 
+def fig6_lattice_sources():
+    """JAC R2: match rate by crystal system for the null-pattern, learned-cell, indexer (A6, crystal
+    system given) and true-cell arms, pooled over sampling seeds 0-2, with 95 % Wilson intervals.
+
+    Sources: paper/phase19_results/p19_{null,learned,oracle}_s{0,1,2}.per_sample.jsonl,
+             p19a6_indexer_s{0,1,2}.per_sample.jsonl; systems from
+             submissions/JAC-R2/analysis/z_from_volume.json.
+    """
+    system = {r["mid"]: r["system"] for r in json.loads(
+        (ROOT / "submissions" / "JAC-R2" / "analysis" / "z_from_volume.json").read_text())["rows"]}
+    order = ["cubic", "hexagonal", "trigonal", "tetragonal", "orthorhombic", "monoclinic", "triclinic"]
+    abbr = ["Cubic", "Hexag.", "Trigon.", "Tetrag.", "Orthor.", "Monocl.", "Tricl."]
+    arms = [("Null pattern", "p19_null", CB["skyblue"]), ("Learned cell", "p19_learned", CB["blue"]),
+            ("Indexer cell (system given)", "p19a6_indexer", CB["orange"]),
+            ("True cell", "p19_oracle", CB["green"])]
+    nsys = {s: sum(1 for m in system.values() if m == s) for s in order}
+    fig, ax = plt.subplots(figsize=(7.4, 3.2), constrained_layout=True)
+    x = np.arange(len(order))
+    w = 0.2
+    for i, (label, tag, col) in enumerate(arms):
+        hit = {s: 0 for s in order}
+        tot = {s: 0 for s in order}
+        for s_ in (0, 1, 2):
+            for line in (ROOT / "phase19_results" / f"{tag}_s{s_}.per_sample.jsonl").read_text().splitlines():
+                r = json.loads(line)
+                sy = system[r["material_id"]]
+                tot[sy] += 1
+                hit[sy] += bool(r["match"])
+        vals = [100 * hit[s] / tot[s] for s in order]
+        lo, hi = zip(*[_wilson(hit[s], tot[s]) for s in order])
+        xs = x + (i - 1.5) * w
+        ax.bar(xs, vals, w, color=col, edgecolor="white", linewidth=0.5, label=label, zorder=3)
+        ax.errorbar(xs, vals, yerr=[np.array(vals) - np.array(lo), np.array(hi) - np.array(vals)],
+                    fmt="none", ecolor="#333333", elinewidth=0.7, capsize=1.5, zorder=4)
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{a}\nn = {nsys[s]}" for a, s in zip(abbr, order)], fontsize=7.5)
+    ax.set_ylabel("Match rate (%)")
+    ax.set_ylim(0, 112)
+    ax.set_yticks([0, 20, 40, 60, 80, 100])
+    _ygrid(ax)
+    ax.legend(loc="upper right", ncol=2, fontsize=7)
+    _save(fig, "fig6_lattice_sources")
+
+
 if __name__ == "__main__":
-    fig1_ablation()
-    fig2_training_curves()
+    # fig1_ablation() and fig2_training_curves() belong to the superseded earlier model (JAC R2,
+    # Appendix B); their functions are kept for the record and not rebuilt.
     fig3_diffpxrd_validation()
     fig4_indexer_bench()
     fig5_threeway_headline()
+    fig6_lattice_sources()
     print("done.")
