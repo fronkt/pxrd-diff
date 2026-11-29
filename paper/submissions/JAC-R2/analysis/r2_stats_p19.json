@@ -1,0 +1,457 @@
+{
+ "arms": {
+  "v22_learned (R1, clean cell)": {
+   "match": {
+    "x": 58,
+    "n": 3000,
+    "pct": 1.93,
+    "ci": [
+     1.5,
+     2.49
+    ]
+   },
+   "all_correct": {
+    "x": 0,
+    "n": 3000,
+    "pct": 0.0,
+    "ci": [
+     0.0,
+     0.13
+    ]
+   },
+   "match_by_system": {
+    "cubic": 52,
+    "tetragonal": 2,
+    "orthorhombic": 1,
+    "trigonal": 2,
+    "hexagonal": 1
+   }
+  },
+  "v22_learned_noref (D1)": {
+   "match": {
+    "x": 58,
+    "n": 3000,
+    "pct": 1.93,
+    "ci": [
+     1.5,
+     2.49
+    ]
+   },
+   "all_correct": {
+    "x": 0,
+    "n": 3000,
+    "pct": 0.0,
+    "ci": [
+     0.0,
+     0.13
+    ]
+   },
+   "match_by_system": {
+    "cubic": 52,
+    "tetragonal": 2,
+    "orthorhombic": 1,
+    "trigonal": 2,
+    "hexagonal": 1
+   }
+  },
+  "v22_oracle": {
+   "match": {
+    "x": 165,
+    "n": 3000,
+    "pct": 5.5,
+    "ci": [
+     4.74,
+     6.37
+    ]
+   },
+   "all_correct": {
+    "x": 24,
+    "n": 3000,
+    "pct": 0.8,
+    "ci": [
+     0.54,
+     1.19
+    ]
+   },
+   "match_by_system": {
+    "cubic": 96,
+    "tetragonal": 25,
+    "hexagonal": 17,
+    "trigonal": 9,
+    "monoclinic": 11,
+    "orthorhombic": 7
+   },
+   "match_with_estimated_Z": {
+    "x": 164,
+    "n": 3000,
+    "pct": 5.47,
+    "ci": [
+     4.71,
+     6.34
+    ]
+   }
+  },
+  "v22_indexer": {
+   "match": {
+    "x": 48,
+    "n": 3000,
+    "pct": 1.6,
+    "ci": [
+     1.21,
+     2.11
+    ]
+   },
+   "all_correct": {
+    "x": 6,
+    "n": 3000,
+    "pct": 0.2,
+    "ci": [
+     0.09,
+     0.44
+    ]
+   },
+   "match_by_system": {
+    "cubic": 23,
+    "trigonal": 1,
+    "tetragonal": 7,
+    "hexagonal": 17
+   },
+   "match_with_estimated_Z": {
+    "x": 48,
+    "n": 3000,
+    "pct": 1.6,
+    "ci": [
+     1.21,
+     2.11
+    ]
+   }
+  },
+  "v23_learned": "missing",
+  "v23_oracle": "missing",
+  "v23_indexer": "missing",
+  "v23_indexer_unknown": "missing",
+  "v30_null": {
+   "match": {
+    "x": 274,
+    "n": 1000,
+    "pct": 27.4,
+    "ci": [
+     24.73,
+     30.25
+    ]
+   },
+   "all_correct": {
+    "x": 244,
+    "n": 1000,
+    "pct": 24.4,
+    "ci": [
+     21.84,
+     27.16
+    ]
+   },
+   "match_by_system": {
+    "trigonal": 20,
+    "monoclinic": 15,
+    "cubic": 156,
+    "tetragonal": 38,
+    "hexagonal": 16,
+    "triclinic": 3,
+    "orthorhombic": 26
+   },
+   "match_diffcsp": {
+    "x": 339,
+    "n": 1000,
+    "pct": 33.9,
+    "ci": [
+     31.03,
+     36.89
+    ],
+    "per_seed": [
+     0.339
+    ]
+   }
+  },
+  "p19_learned": {
+   "match": {
+    "x": 1227,
+    "n": 3000,
+    "pct": 40.9,
+    "ci": [
+     39.15,
+     42.67
+    ]
+   },
+   "all_correct": {
+    "x": 1158,
+    "n": 3000,
+    "pct": 38.6,
+    "ci": [
+     36.87,
+     40.36
+    ]
+   },
+   "match_by_system": {
+    "trigonal": 62,
+    "orthorhombic": 116,
+    "monoclinic": 42,
+    "cubic": 671,
+    "tetragonal": 204,
+    "hexagonal": 125,
+    "triclinic": 7
+   },
+   "match_diffcsp": {
+    "x": 1381,
+    "n": 3000,
+    "pct": 46.03,
+    "ci": [
+     44.26,
+     47.82
+    ],
+    "per_seed": [
+     0.452,
+     0.465,
+     0.464
+    ]
+   }
+  },
+  "p19_oracle": {
+   "match": {
+    "x": 2395,
+    "n": 3000,
+    "pct": 79.83,
+    "ci": [
+     78.36,
+     81.23
+    ]
+   },
+   "all_correct": {
+    "x": 2045,
+    "n": 3000,
+    "pct": 68.17,
+    "ci": [
+     66.48,
+     69.81
+    ]
+   },
+   "match_by_system": {
+    "trigonal": 229,
+    "orthorhombic": 436,
+    "monoclinic": 269,
+    "cubic": 696,
+    "tetragonal": 459,
+    "hexagonal": 268,
+    "triclinic": 38
+   },
+   "match_with_estimated_Z": {
+    "x": 2365,
+    "n": 3000,
+    "pct": 78.83,
+    "ci": [
+     77.34,
+     80.26
+    ]
+   },
+   "match_diffcsp": {
+    "x": 2579,
+    "n": 3000,
+    "pct": 85.97,
+    "ci": [
+     84.68,
+     87.16
+    ],
+    "per_seed": [
+     0.86,
+     0.859,
+     0.86
+    ]
+   }
+  },
+  "p19_indexer": {
+   "match": {
+    "x": 676,
+    "n": 3000,
+    "pct": 22.53,
+    "ci": [
+     21.07,
+     24.06
+    ]
+   },
+   "all_correct": {
+    "x": 582,
+    "n": 3000,
+    "pct": 19.4,
+    "ci": [
+     18.02,
+     20.85
+    ]
+   },
+   "match_by_system": {
+    "hexagonal": 207,
+    "trigonal": 60,
+    "tetragonal": 137,
+    "cubic": 92,
+    "orthorhombic": 138,
+    "monoclinic": 42
+   },
+   "match_with_estimated_Z": {
+    "x": 639,
+    "n": 3000,
+    "pct": 21.3,
+    "ci": [
+     19.87,
+     22.8
+    ]
+   },
+   "match_diffcsp": {
+    "x": 822,
+    "n": 3000,
+    "pct": 27.4,
+    "ci": [
+     25.83,
+     29.02
+    ],
+    "per_seed": [
+     0.277,
+     0.269,
+     0.276
+    ]
+   }
+  },
+  "p19_indexer_unknown": {
+   "match": {
+    "x": 629,
+    "n": 3000,
+    "pct": 20.97,
+    "ci": [
+     19.55,
+     22.46
+    ]
+   },
+   "all_correct": {
+    "x": 552,
+    "n": 3000,
+    "pct": 18.4,
+    "ci": [
+     17.05,
+     19.83
+    ]
+   },
+   "match_by_system": {
+    "hexagonal": 176,
+    "trigonal": 49,
+    "tetragonal": 136,
+    "cubic": 89,
+    "orthorhombic": 130,
+    "monoclinic": 45,
+    "triclinic": 4
+   },
+   "match_diffcsp": {
+    "x": 762,
+    "n": 3000,
+    "pct": 25.4,
+    "ci": [
+     23.87,
+     26.99
+    ],
+    "per_seed": [
+     0.255,
+     0.248,
+     0.259
+    ]
+   }
+  },
+  "p19_null": {
+   "match": {
+    "x": 1037,
+    "n": 3000,
+    "pct": 34.57,
+    "ci": [
+     32.89,
+     36.29
+    ]
+   },
+   "all_correct": {
+    "x": 946,
+    "n": 3000,
+    "pct": 31.53,
+    "ci": [
+     29.9,
+     33.22
+    ]
+   },
+   "match_by_system": {
+    "trigonal": 61,
+    "cubic": 538,
+    "monoclinic": 65,
+    "orthorhombic": 99,
+    "tetragonal": 173,
+    "hexagonal": 88,
+    "triclinic": 13
+   },
+   "match_diffcsp": {
+    "x": 1226,
+    "n": 3000,
+    "pct": 40.87,
+    "ci": [
+     39.12,
+     42.64
+    ],
+    "per_seed": [
+     0.412,
+     0.423,
+     0.391
+    ]
+   }
+  }
+ },
+ "pairs": {
+  "v22_learned_noref (D1) vs v22_learned (R1, clean cell)": {
+   "n_pairs": 3000,
+   "a_only": 0,
+   "b_only": 0,
+   "p": 1.0
+  },
+  "p19_oracle vs p19_learned": {
+   "n_pairs": 3000,
+   "a_only": 1189,
+   "b_only": 21,
+   "p": 1.0394e-319
+  },
+  "p19_indexer vs p19_learned": {
+   "n_pairs": 3000,
+   "a_only": 364,
+   "b_only": 915,
+   "p": 4.386321017292409e-55
+  },
+  "p19_oracle vs p19_indexer": {
+   "n_pairs": 3000,
+   "a_only": 1740,
+   "b_only": 21,
+   "p": 0.0
+  },
+  "p19_indexer_unknown vs p19_indexer": {
+   "n_pairs": 3000,
+   "a_only": 30,
+   "b_only": 77,
+   "p": 6.2776102965905504e-06
+  },
+  "p19_indexer_unknown vs p19_learned": {
+   "n_pairs": 3000,
+   "a_only": 334,
+   "b_only": 932,
+   "p": 1.118188383737709e-65
+  },
+  "p19_learned vs p19_null": {
+   "n_pairs": 3000,
+   "a_only": 436,
+   "b_only": 246,
+   "p": 3.2424271381205425e-13
+  },
+  "p19_null vs v30_null": {
+   "n_pairs": 1000,
+   "a_only": 148,
+   "b_only": 73,
+   "p": 5.051957345285684e-07
+  }
+ }
+}

@@ -20,6 +20,8 @@ from stats_ci import mcnemar, wilson   # noqa: E402
 
 P17 = REPO / "paper/phase17_results"
 P15 = REPO / "paper/phase15_results"
+P18 = REPO / "paper/phase18_results"
+P19 = REPO / "paper/phase19_results"
 SEEDS = (0, 1, 2)
 ARMS = {
     "v22_learned (R1, clean cell)": [P15 / f"v22_learned_s{s}.per_sample.jsonl" for s in SEEDS],
@@ -30,6 +32,10 @@ ARMS = {
     "v23_oracle": [P17 / f"v23_oracle_s{s}.per_sample.jsonl" for s in SEEDS],
     "v23_indexer": [P17 / f"v23_indexer_s{s}.per_sample.jsonl" for s in SEEDS],
     "v23_indexer_unknown": [P17 / f"v23_indexer_unknown_s{s}.per_sample.jsonl" for s in SEEDS],
+    # Phase 18 null (1 seed, unrefined) and Phase 19 (G4 under A5: Niggli cells, no refinement)
+    "v30_null": [P18 / "v30_null_1s.per_sample.jsonl"],
+    **{f"p19_{m}": [P19 / f"p19_{m}_s{s}.per_sample.jsonl" for s in SEEDS]
+       for m in ("learned", "oracle", "indexer", "indexer_unknown", "null")},
 }
 PAIRS = [
     ("v22_learned_noref (D1)", "v22_learned (R1, clean cell)"),
@@ -41,6 +47,15 @@ PAIRS = [
     ("v23_learned", "v22_learned (R1, clean cell)"),
     ("v23_oracle", "v22_oracle"),
     ("v23_indexer", "v22_indexer"),
+    # Phase 19: the v23 within-checkpoint pairs, learned vs null (both unrefined now), and the
+    # only clean cross-checkpoint pair (both nulls unrefined; seed 0 only)
+    ("p19_oracle", "p19_learned"),
+    ("p19_indexer", "p19_learned"),
+    ("p19_oracle", "p19_indexer"),
+    ("p19_indexer_unknown", "p19_indexer"),
+    ("p19_indexer_unknown", "p19_learned"),
+    ("p19_learned", "p19_null"),
+    ("p19_null", "v30_null"),
 ]
 
 
@@ -85,6 +100,15 @@ for name, rows in data.items():
         p, lo, hi = wilson(x, len(rows))
         res["match_with_estimated_Z"] = dict(x=x, n=len(rows), pct=round(p, 2),
                                              ci=[round(lo, 2), round(hi, 2)])
+    # DiffCSP's matcher (rematch.py aggregates, no per-sample flags): pooled over seeds, only
+    # when every seed has one; denominator = n (unpredicted structures are misses)
+    dc = [Path(str(f).replace(".per_sample.jsonl", ".diffcsp_match.json")) for f in ARMS[name]]
+    if all(f.exists() for f in dc):
+        d = [json.loads(f.read_text()) for f in dc]
+        x, n = sum(e["matches"] for e in d), sum(e["n"] for e in d)
+        p, lo, hi = wilson(x, n)
+        res["match_diffcsp"] = dict(x=x, n=n, pct=round(p, 2), ci=[round(lo, 2), round(hi, 2)],
+                                    per_seed=[e["match_rate"] for e in d])
     out["arms"][name] = res
 
 for a, b in PAIRS:
@@ -105,6 +129,9 @@ for name, res in out["arms"].items():
     m = res["match"]
     extra = (f"  estimated-Z {res['match_with_estimated_Z']['pct']:.2f}%"
              if "match_with_estimated_Z" in res else "")
+    if "match_diffcsp" in res:
+        dc = res["match_diffcsp"]
+        extra += f"  DiffCSP {dc['pct']:.2f}% [{dc['ci'][0]}, {dc['ci'][1]}]"
     print(f"{name:32s} match {m['x']:4d}/{m['n']} = {m['pct']:5.2f}% [{m['ci'][0]}, {m['ci'][1]}]"
           f"  all-correct {res['all_correct']['pct']:.2f}%{extra}  by system {res['match_by_system']}")
 for k, v in out["pairs"].items():
