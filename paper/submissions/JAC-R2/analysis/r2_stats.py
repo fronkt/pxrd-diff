@@ -36,6 +36,9 @@ ARMS = {
     "v30_null": [P18 / "v30_null_1s.per_sample.jsonl"],
     **{f"p19_{m}": [P19 / f"p19_{m}_s{s}.per_sample.jsonl" for s in SEEDS]
        for m in ("learned", "oracle", "indexer", "indexer_unknown", "null")},
+    # A6 (registered 2026-11-29, fbc7097): indexer arms with primitive candidate cells
+    **{f"p19a6_{m}": [P19 / f"p19a6_{m}_s{s}.per_sample.jsonl" for s in SEEDS]
+       for m in ("indexer", "indexer_unknown")},
 }
 PAIRS = [
     ("v22_learned_noref (D1)", "v22_learned (R1, clean cell)"),
@@ -56,6 +59,12 @@ PAIRS = [
     ("p19_indexer_unknown", "p19_learned"),
     ("p19_learned", "p19_null"),
     ("p19_null", "v30_null"),
+    # A6 pairs, fixed in the amendment before the run
+    ("p19a6_indexer", "p19_learned"),
+    ("p19_oracle", "p19a6_indexer"),
+    ("p19a6_indexer", "p19_indexer"),
+    ("p19a6_indexer_unknown", "p19a6_indexer"),
+    ("p19a6_indexer_unknown", "p19_learned"),
 ]
 
 
@@ -90,7 +99,7 @@ for name, rows in data.items():
     # indexed cell for the indexer); learned-head rows have no cell to estimate from.
     if "oracle" in name:
         ok = lambda mid: z[mid]["z_est_true_cell"] == z[mid]["z_true"]
-    elif "indexer" in name and "unknown" not in name:
+    elif "indexer" in name and "unknown" not in name and "a6" not in name:   # A6 picks Z itself
         ok = lambda mid: (z[mid].get("indexed") and z[mid].get("idx_same_volume")
                           and z[mid]["z_est_idx_cell"] == z[mid]["z_true"])
     else:
