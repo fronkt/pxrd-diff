@@ -330,6 +330,8 @@ A periodic conditional diffusion model, run in four modes that differ only in wh
 
 *Use of AI tools.* The author used a large language model (Claude, Anthropic) as a writing assistant throughout this work, for drafting and editing text under the author's direction. The author reviewed all text, and takes full responsibility for their content.
 
+The author thanks Prof. Xiaoming Wang (School of Engineering Technology, Purdue University) for his support of the author's research and for supporting the author as a research assistant.
+
 We thank the maintainers of `pymatgen`, `spglib`, the CDVAE benchmark, DiffCSP, GSAS-II, and the upstream maintainers of DiffractGPT (`atomgptlab/atomgpt`), PXRDnet (`gabeguo/cdvae_xrd`) and deCIFer for releasing checkpoints and code that made this work possible. This work used Anvil at Purdue University through allocation CHE260157 from the Advanced Cyberinfrastructure Coordination Ecosystem: Services & Support (ACCESS) program, which is supported by U.S. National Science Foundation grants #2138259, #2138286, #2138307, #2137603 and #2138296. The earlier versions of this work used rented RTX 5090 instances on Vast.ai (about USD 28).
 
 ## Author Contributions (CRediT)
