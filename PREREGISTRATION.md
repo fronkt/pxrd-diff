@@ -22,7 +22,8 @@ editors, referees and anyone checking the registrations. With it, each registrat
     git show <original commit> -- tasks/todo.md
 
 The source archive of the Zenodo record [10.5281/zenodo.24665518](https://doi.org/10.5281/zenodo.24665518)
-(second revision, published 30 November 2026) also holds the log as it stood then.
+(second revision, published 30 November 2026) also holds the log as it stood then; its files are
+restricted since 2 December 2026 and available on request.
 
 The one-line descriptions below were written on 2 December 2026 as an index; the files are the record.
 Dates are commit dates in UTC.
