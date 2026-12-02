@@ -5,7 +5,7 @@
 #SBATCH -t 01:50:00
 #SBATCH -J p19-arms
 #SBATCH -o /anvil/scratch/x-fcai3/pxrd_ops/p19/%x_%A_%a.out
-# JAC R2 Phase 19 on Anvil (amendments A1 + A2 in tasks/todo.md): the G3 gate arm and the G4 arms, one
+# JAC R2 Phase 19 on Anvil (amendments A1 + A2, PREREGISTRATION.md): the G3 gate arm and the G4 arms, one
 # task per (arm, chunk).
 #   bash p19_arms.sbatch G3|G4 ID   run by the p19_train.sbatch workers, which claim task IDs (A2)
 #   sbatch --array=... p19_arms.sbatch G4   still works as an array (OFFSET for blocks of <= 1000)

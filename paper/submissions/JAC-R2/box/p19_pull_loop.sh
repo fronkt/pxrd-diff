@@ -5,7 +5,7 @@
 # Bounded to ~96 h. Usage: bash p19_pull_loop.sh HOST PORT [USER (root)] [TAG (one per box, A4)]
 set -u
 HOST=$1; PORT=$2; U=${3:-root}; TAG=${4:-}
-REPO=/c/Users/frank/pxrd-diff-pub
+REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 STAGE=$REPO/paper/submissions/JAC-R2/box/p19_stage${TAG:+_$TAG}
 SSH=(ssh -p "$PORT" -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=30 "$U@$HOST")
 SCP=(scp -P "$PORT" -o StrictHostKeyChecking=no -o ConnectTimeout=20)

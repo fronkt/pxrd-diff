@@ -1,5 +1,5 @@
 #!/bin/bash
-# JAC R2 Phase 19 (option B, Frank 2026-11-25) box run, one GPU. Spec: tasks/todo.md Phase 19.
+# JAC R2 Phase 19 (option B, Frank 2026-11-25) box run, one GPU. Spec: Phase 19, PREREGISTRATION.md.
 #   bench (width rule) -> train gpu_p19 -> G3 gate (null, 1 sample, DiffCSP matcher >= 0.45)
 #   -> G4 arms (no refinement) -> pack -> RUN_DONE -> wait <= 3 h for PULLED -> self-stop.
 # Launched detached by p19_setup.sh: setsid nohup bash p19_pipeline.sh CAP_H > logs/p19.out &

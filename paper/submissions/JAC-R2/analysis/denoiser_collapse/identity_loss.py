@@ -1,10 +1,11 @@
 """Loss of the identity coordinate prediction (x0_pred = x_t, zero residual) under
 the training objective, averaged over the training timestep distribution."""
 import sys, torch
-sys.path.insert(0, "C:/Users/frank/pxrd-diff-pub/src")
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[5].as_posix()   # repository root
+sys.path.insert(0, f"{ROOT}/src")
 from pxrd_diff.data import CrystalPXRDDataset
 from pxrd_diff.diffusion import DiffusionProcess
-ds = CrystalPXRDDataset("C:/Users/frank/pxrd-diff-pub/data", split="test")
+ds = CrystalPXRDDataset(f"{ROOT}/data", split="test")
 items = [ds[i] for i in range(512)]
 coords = torch.stack([b["frac_coords"] for b in items]); mask = torch.stack([b["mask"] for b in items])
 dp = DiffusionProcess()

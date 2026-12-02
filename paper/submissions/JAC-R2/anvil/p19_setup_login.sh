@@ -1,5 +1,5 @@
 #!/bin/bash
-# JAC R2 Phase 19 on Anvil (amendment A1, tasks/todo.md): one-time login-node setup. Light work only.
+# JAC R2 Phase 19 on Anvil (amendment A1, PREREGISTRATION.md): one-time login-node setup. Light work only.
 # Usage: bash p19_setup_login.sh COMMIT
 # Clones the repo at COMMIT into SCRATCH (the project fileset refuses new files since 2026-11-18),
 # copies the MP-20 csv files, simulated patterns and parsed-CIF caches from the v30 checkout on the

@@ -1,7 +1,8 @@
 """Run scripts/03_sample.py with the denoiser's coordinate output replaced by zeros
 (x0-residual mode: x0 estimate = x_t). argv[1] = 'null' or 'real'; rest go to 03_sample.py."""
 import runpy, sys, torch
-sys.path.insert(0, "C:/Users/frank/pxrd-diff-pub/src")
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[5].as_posix()   # repository root
+sys.path.insert(0, f"{ROOT}/src")
 import pxrd_diff.model.denoiser as dn
 mode = sys.argv[1]
 if mode in ("null", "randshift"):
@@ -20,4 +21,4 @@ if mode in ("null", "randshift"):
     forward.calls = 0
     dn.CrystalDenoiser.forward = forward
 sys.argv = ["03_sample.py"] + sys.argv[2:]
-runpy.run_path("C:/Users/frank/pxrd-diff-pub/scripts/03_sample.py", run_name="__main__")
+runpy.run_path(f"{ROOT}/scripts/03_sample.py", run_name="__main__")

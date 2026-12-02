@@ -1,6 +1,6 @@
 """A6 indexer arms (primitive candidate cells): the registered k-split plus two post-hoc splits.
 
-Registered with A6 (tasks/todo.md, fbc7097): the paper-matcher rates and McNemar pairs are in
+Registered with A6 (PREREGISTRATION.md, commit fbc7097): the paper-matcher rates and McNemar pairs are in
 r2_stats.py; this script adds the k-split, where k = V(cell as indexed) / V(stored cell), the same
 grouping as indexer_breakdown.py, for the A6 arms beside the as-run arms and the oracle.
 

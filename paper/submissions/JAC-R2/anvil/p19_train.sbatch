@@ -5,7 +5,7 @@
 #SBATCH -t 01:50:00
 #SBATCH -J p19-work
 #SBATCH -o /anvil/scratch/x-fcai3/pxrd_ops/p19/%x_%A_%a.out
-# JAC R2 Phase 19 on Anvil (amendments A1 + A2 in tasks/todo.md; otherwise the Phase 19 spec, unchanged).
+# JAC R2 Phase 19 on Anvil (amendments A1 + A2, PREREGISTRATION.md; otherwise the Phase 19 spec, unchanged).
 # A2: Anvil ranks pending jobs by time waited (PriorityWeightAge 20000, max age 7 days, fair-share weight
 # 0), so a self-chaining job restarted at zero priority with every link (the A1 chain's first job was
 # estimated to start 12-02). Instead this is one array of identical 1-GPU <= 1:50 workers submitted

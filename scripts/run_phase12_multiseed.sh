@@ -8,7 +8,7 @@
 #   B = classical indexer   (--lat-from-index, the §3.5 drop-in)
 # then calls scripts/stats_ci.py for Wilson CIs + the paired McNemar test.
 #
-# Flags mirror the Phase 11.4 production run recorded in tasks/todo.md
+# Flags mirror the Phase 11.4 production run recorded in the project log (repository history)
 # (n=1000, n_samples=20, refine 200, ddim 50). If your Table 2 numbers were
 # produced with a different flag set, edit COMMON below to match — the point of
 # this script is apples-to-apples reruns, so the flags MUST equal production.

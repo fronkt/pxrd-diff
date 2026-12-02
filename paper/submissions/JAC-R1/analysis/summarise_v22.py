@@ -24,7 +24,7 @@ R15 = ROOT / "paper/phase15_results"
 P12 = ROOT / "paper/phase9_results/phase12_multiseed"
 SEEDS = [0, 1, 2]
 V22_SOURCES = ["learned", "indexer", "oracle", "pool_gpool", "pool_attnpool", "pool_peaks", "indexer_unknown"]
-V1_ORACLE_COUNTS = {0: 41, 1: 49, 2: 45}   # tasks/todo.md Phase 13 item 2 (per-sample files not kept)
+V1_ORACLE_COUNTS = {0: 41, 1: 49, 2: 45}   # project log Phase 13 item 2 (repository history; per-sample files not kept)
 
 
 def read_source(pattern):

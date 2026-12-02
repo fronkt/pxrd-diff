@@ -6,7 +6,7 @@
 #SBATCH -J pxrd-v30-train
 #SBATCH -o /anvil/scratch/x-fcai3/pxrd_ops/%x_%j.out
 # JAC R2 redesign: simulate patterns (if missing), train v30, gate G2 at 10k steps
-# (analysis/denoiser_collapse/csp_gate.py, criteria fixed in tasks/todo.md Phase 18).
+# (analysis/denoiser_collapse/csp_gate.py, criteria fixed in Phase 18, PREREGISTRATION.md).
 # G2 FAIL -> kill training, exit 3 (the dependent eval array then never starts).
 set -u
 P=/anvil/projects/x-che260157

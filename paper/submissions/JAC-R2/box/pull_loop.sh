@@ -5,7 +5,7 @@
 # Usage: bash pull_loop.sh HOST PORT
 set -u
 HOST=$1; PORT=$2
-REPO=/c/Users/frank/pxrd-diff-pub
+REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 STAGE=$REPO/paper/submissions/JAC-R2/box/pull_stage
 SSH=(ssh -p "$PORT" -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=30 "root@$HOST")
 mkdir -p "$STAGE"

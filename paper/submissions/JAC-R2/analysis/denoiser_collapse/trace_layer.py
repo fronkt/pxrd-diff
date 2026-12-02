@@ -1,14 +1,15 @@
 import sys, torch
-sys.path.insert(0, "C:/Users/frank/pxrd-diff-pub/src")
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[5].as_posix()   # repository root
+sys.path.insert(0, f"{ROOT}/src")
 from pxrd_diff.model.denoiser import CrystalDenoiser, periodic_distances, rbf_expansion
 from pxrd_diff.model.pxrd_encoder import PXRDEncoder
 from pxrd_diff.data import CrystalPXRDDataset
 from pxrd_diff.diffusion import DiffusionProcess
 out_lines = []
-ck = torch.load("C:/Users/frank/pxrd-diff-pub/runs/gpu_v22_jac/ckpt_final.pt", map_location="cpu", weights_only=False)
+ck = torch.load(f"{ROOT}/runs/gpu_v22_jac/ckpt_final.pt", map_location="cpu", weights_only=False)
 enc = PXRDEncoder(d_model=256).eval(); den = CrystalDenoiser().eval()
 enc.load_state_dict(ck["encoder"]); den.load_state_dict(ck["denoiser"])
-ds = CrystalPXRDDataset("C:/Users/frank/pxrd-diff-pub/data", split="test")
+ds = CrystalPXRDDataset(f"{ROOT}/data", split="test")
 items = [ds[i] for i in range(16)]
 st = lambda k: torch.stack([b[k] for b in items])
 pxrd, types, coords, lat, lat_p, mask = (st("pxrd_pattern"), st("atom_types"), st("frac_coords"), st("lattice"), st("lattice_params"), st("mask"))

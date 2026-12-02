@@ -35,7 +35,7 @@ data/cache/      # cached simulated PXRD patterns
 configs/         # training/sim configs (yaml)
 tests/           # pytest smoke tests
 notebooks/       # exploration
-tasks/           # todo.md, lessons.md (agentic-eng-workflow)
+PREREGISTRATION.md  # pre-registered checks and amendments, with their commits
 ```
 
 ## Compute
