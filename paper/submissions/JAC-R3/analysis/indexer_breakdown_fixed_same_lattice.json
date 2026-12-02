@@ -1,0 +1,122 @@
+{
+ "match_by_k": {
+  "k=1": {
+   "materials": 326,
+   "p19_indexer": 66.2,
+   "p19_indexer_unknown": 60.9,
+   "p19_oracle": 82.6,
+   "p19_learned": 39.7,
+   "p19_null": 28.5,
+   "v30_indexer (Phase 18)": 49.6
+  },
+  "k=2": {
+   "materials": 142,
+   "p19_indexer": 0.2,
+   "p19_indexer_unknown": 0.2,
+   "p19_oracle": 82.2,
+   "p19_learned": 32.2,
+   "p19_null": 28.2,
+   "v30_indexer (Phase 18)": 0.0
+  },
+  "k=3": {
+   "materials": 46,
+   "p19_indexer": 0.0,
+   "p19_indexer_unknown": 0.0,
+   "p19_oracle": 86.2,
+   "p19_learned": 52.2,
+   "p19_null": 49.3,
+   "v30_indexer (Phase 18)": 0.0
+  },
+  "k=4": {
+   "materials": 106,
+   "p19_indexer": 0.0,
+   "p19_indexer_unknown": 0.0,
+   "p19_oracle": 96.9,
+   "p19_learned": 89.9,
+   "p19_null": 73.6,
+   "v30_indexer (Phase 18)": 0.0
+  },
+  "other": {
+   "materials": 341,
+   "p19_indexer": 2.7,
+   "p19_indexer_unknown": 2.7,
+   "p19_oracle": 74.9,
+   "p19_learned": 32.9,
+   "p19_null": 31.6,
+   "v30_indexer (Phase 18)": 1.5
+  },
+  "not indexed": {
+   "materials": 39,
+   "p19_indexer": 0.0,
+   "p19_indexer_unknown": 3.4,
+   "p19_oracle": 37.6,
+   "p19_learned": 6.0,
+   "p19_null": 11.1,
+   "v30_indexer (Phase 18)": 0.0
+  }
+ },
+ "k_by_centring": {
+  "A": {
+   "k=2": 12,
+   "other": 7,
+   "k=1": 1
+  },
+  "C": {
+   "other": 94,
+   "k=2": 38,
+   "k=1": 5,
+   "k=4": 2,
+   "k=3": 1
+  },
+  "F": {
+   "k=3": 19,
+   "other": 70,
+   "k=4": 95,
+   "k=2": 17,
+   "k=1": 6
+  },
+  "I": {
+   "k=2": 68,
+   "k=4": 7,
+   "other": 46,
+   "k=1": 20,
+   "k=3": 2
+  },
+  "P": {
+   "other": 83,
+   "k=1": 293,
+   "not indexed": 39,
+   "k=2": 6,
+   "k=3": 2,
+   "k=4": 2
+  },
+  "R": {
+   "k=3": 22,
+   "other": 41,
+   "k=2": 1,
+   "k=1": 1
+  }
+ },
+ "stored_cell_primitive": 994,
+ "fix_check": {
+  "given_system": {
+   "as_run_cell_correct": 265,
+   "fixed_cell_correct": 487,
+   "n_candidates=1": 784,
+   "n_candidates=2": 21,
+   "n_candidates=3": 80,
+   "n_candidates=4": 76,
+   "not_indexed": 39,
+   "upper_bound_any_centring": 488
+  },
+  "unknown_system": {
+   "as_run_cell_correct": 248,
+   "fixed_cell_correct": 444,
+   "n_candidates=1": 777,
+   "n_candidates=2": 38,
+   "n_candidates=3": 113,
+   "n_candidates=4": 72,
+   "upper_bound_any_centring": 445
+  }
+ }
+}

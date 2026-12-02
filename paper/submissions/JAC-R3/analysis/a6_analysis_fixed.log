@@ -1,0 +1,123 @@
+{
+ "match_by_k_registered": {
+  "k=1": {
+   "materials": 326,
+   "p19a6_indexer": 66.2,
+   "p19a6_indexer_unknown": 61.1,
+   "p19_indexer": 66.2,
+   "p19_indexer_unknown": 60.9,
+   "p19_oracle": 82.6,
+   "p19_learned": 39.7
+  },
+  "k=2": {
+   "materials": 142,
+   "p19a6_indexer": 50.9,
+   "p19a6_indexer_unknown": 43.7,
+   "p19_indexer": 0.2,
+   "p19_indexer_unknown": 0.2,
+   "p19_oracle": 82.2,
+   "p19_learned": 32.2
+  },
+  "k=3": {
+   "materials": 46,
+   "p19a6_indexer": 46.4,
+   "p19a6_indexer_unknown": 35.5,
+   "p19_indexer": 0.0,
+   "p19_indexer_unknown": 0.0,
+   "p19_oracle": 86.2,
+   "p19_learned": 52.2
+  },
+  "k=4": {
+   "materials": 106,
+   "p19a6_indexer": 88.1,
+   "p19a6_indexer_unknown": 78.6,
+   "p19_indexer": 0.0,
+   "p19_indexer_unknown": 0.0,
+   "p19_oracle": 96.9,
+   "p19_learned": 89.9
+  },
+  "other": {
+   "materials": 341,
+   "p19a6_indexer": 3.2,
+   "p19a6_indexer_unknown": 4.3,
+   "p19_indexer": 2.7,
+   "p19_indexer_unknown": 2.7,
+   "p19_oracle": 74.9,
+   "p19_learned": 32.9
+  },
+  "not indexed": {
+   "materials": 39,
+   "p19a6_indexer": 0.0,
+   "p19a6_indexer_unknown": 3.4,
+   "p19_indexer": 0.0,
+   "p19_indexer_unknown": 3.4,
+   "p19_oracle": 37.6,
+   "p19_learned": 6.0
+  }
+ },
+ "recovered_split_given_posthoc": {
+  "cell recovered": {
+   "materials": 487,
+   "pairs": 1461,
+   "a6_pct": 80.2,
+   "oracle_pct": 85.8,
+   "a6_only": 31,
+   "oracle_only": 113
+  },
+  "cell not recovered": {
+   "materials": 513,
+   "pairs": 1539,
+   "a6_pct": 4.5,
+   "oracle_pct": 74.1,
+   "a6_only": 3,
+   "oracle_only": 1075
+  }
+ },
+ "recovered_split_unknown_posthoc": {
+  "cell recovered": {
+   "materials": 444,
+   "pairs": 1332,
+   "a6_pct": 80.7,
+   "oracle_pct": 86.6,
+   "a6_only": 25,
+   "oracle_only": 104
+  },
+  "cell not recovered": {
+   "materials": 556,
+   "pairs": 1668,
+   "a6_pct": 3.4,
+   "oracle_pct": 74.4,
+   "a6_only": 3,
+   "oracle_only": 1188
+  }
+ },
+ "p19a6_indexer_match_with_estimated_Z_posthoc": {
+  "x": 1168,
+  "n": 3000,
+  "pct": 38.93,
+  "ci": [
+   37.2,
+   40.69
+  ]
+ },
+ "by_system_posthoc": {
+  "p19a6_indexer": {
+   "cubic": 54.9,
+   "hexagonal": 65.7,
+   "trigonal": 35.4,
+   "tetragonal": 44.7,
+   "orthorhombic": 40.1,
+   "monoclinic": 13.2,
+   "triclinic": 0.0
+  },
+  "p19a6_indexer_unknown": {
+   "cubic": 51.3,
+   "hexagonal": 55.9,
+   "trigonal": 28.6,
+   "tetragonal": 40.5,
+   "orthorhombic": 37.1,
+   "monoclinic": 14.1,
+   "triclinic": 3.9
+  }
+ }
+}

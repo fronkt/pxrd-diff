@@ -1,0 +1,34 @@
+{
+ "per_arm": {
+  "p19_indexer": {
+   "n": 2883,
+   "not_positive_definite": 0
+  },
+  "p19_indexer_unknown": {
+   "n": 3000,
+   "not_positive_definite": 0
+  },
+  "p19_learned": {
+   "n": 3000,
+   "not_positive_definite": 0
+  },
+  "p19_null": {
+   "n": 3000,
+   "not_positive_definite": 0
+  },
+  "p19_oracle": {
+   "n": 3000,
+   "not_positive_definite": 0
+  },
+  "p19a6_indexer": {
+   "n": 2883,
+   "not_positive_definite": 0
+  },
+  "p19a6_indexer_unknown": {
+   "n": 3000,
+   "not_positive_definite": 0
+  }
+ },
+ "total": 20766,
+ "total_not_positive_definite": 0
+}

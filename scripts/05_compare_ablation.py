@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from pxrd_diff.data import CrystalPXRDDataset
-from pxrd_diff.eval import aggregate, evaluate_one
+from pxrd_diff.eval import aggregate, evaluate_one, metric_tensor_positive_definite
 from pxrd_diff.model.denoiser import CrystalDenoiser
 from pxrd_diff.model.pxrd_encoder import PXRDEncoder
 from pxrd_diff.sampler import DDIMSampler
@@ -43,7 +43,7 @@ def is_valid_lattice(lp: np.ndarray) -> bool:
         return False
     if any(x < 10 or x > 170 for x in [al, be, ga]):
         return False
-    return True
+    return metric_tensor_positive_definite(lp)   # JAC R3 (M1)
 
 
 def tensor_to_structure(frac_coords, atom_types, lattice_params, num_atoms):

@@ -1,0 +1,50 @@
+  100/1000
+  200/1000
+  300/1000
+  400/1000
+  500/1000
+  600/1000
+  700/1000
+  800/1000
+  900/1000
+  1000/1000
+{
+ "d_min_A": 1.0902,
+ "axis_limit_for_H5_A": 5.451,
+ "axis_limit_for_H10_A": 10.902,
+ "test_cells": {
+  "label": "stored MP-20 test cells (first 1000)",
+  "n": 1000,
+  "H_needed_median": 6.0,
+  "H_needed_max": 36,
+  "frac_needing_gt5": 0.618,
+  "frac_needing_gt10": 0.07
+ },
+ "learned_cells": {
+  "label": "Phase 19 learned-arm cells, 3 seeds",
+  "n": 3000,
+  "H_needed_median": 6.0,
+  "H_needed_max": 24,
+  "frac_needing_gt5": 0.606,
+  "frac_needing_gt10": 0.039
+ },
+ "intensity_share_outside_5": {
+  "mean": 0.0443,
+  "median": 0.0154,
+  "p90": 0.1191,
+  "frac_structures_gt_10pct": 0.129
+ },
+ "intensity_share_outside_10": {
+  "mean": 0.0034,
+  "max": 0.3583,
+  "frac_structures_gt_1pct": 0.042
+ },
+ "grid256_seen_height_share_intensity_weighted": {
+  "mean": 0.3202,
+  "min": 0.0134,
+  "max": 0.8706
+ },
+ "grid256_frac_reflections_below_1pct_height": {
+  "mean": 0.2373
+ }
+}

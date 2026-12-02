@@ -1,0 +1,44 @@
+{
+ "mode": "unknown",
+ "benchmark_raw_gains": 6,
+ "benchmark_raw_losses": 0,
+ "rescaled_but_raw_correct": 6,
+ "true_conv_V_per_atom_of_those": {
+  "median": 7.93,
+  "max": 8.51
+ },
+ "changed_rows": 281,
+ "changed_k_counts": {
+  "2": 130,
+  "3": 64,
+  "6": 37,
+  "8": 20,
+  "4": 30
+ },
+ "changed_eq_stored_as_run": 1,
+ "changed_eq_stored_from_raw": 12,
+ "newly_recovered": 12,
+ "recovery_lost": 1,
+ "newly_recovered_K_raw": {
+  "4": 2,
+  "1": 10
+ },
+ "rates_on_changed_rows_pct": {
+  "a6_as_run": 3.6,
+  "true_cell": 81.5,
+  "learned_cell": 46.3
+ },
+ "rates_on_newly_recovered_pct": {
+  "a6_as_run": 8.3,
+  "true_cell": 80.6,
+  "learned_cell": 16.7
+ },
+ "a6_rate_where_candidate_equals_stored_by_K_pct": {
+  "1": 85.3,
+  "2": 22.2,
+  "3": 39.6,
+  "4": 62.6
+ },
+ "post_hoc_projection_extra_matches": 29.0,
+ "post_hoc_projection_note": "newly recovered rows x A6 as-run rate on recovered rows with the same number of candidates; not a measurement"
+}

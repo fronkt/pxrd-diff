@@ -256,12 +256,16 @@ def fig3_diffpxrd_validation():
 def fig4_indexer_bench():
     """Per-crystal-system strict% and len_MAE from the v2 native indexer.
 
-    Source: paper/phase9_results/index_benchmark_v2_native.json (n=1000 MP-20 test).
+    Source: paper/submissions/JAC-R3/analysis/index_benchmark_r3_raw_{given,unknown}.json (n=1000 MP-20 test).
     """
-    d = json.loads((ROOT / "phase9_results" / "index_benchmark_v2_native.json").read_text())
+    # JAC R3 (Phase 20, V1): graded on the indexer's own cells (no volume_correct, no reference atom count);
+    # the R2 version read phase9_results/index_benchmark_v2_native.json and
+    # phase15_results/index_cells_test1000_unknown.json (rescaled cells).
+    r3 = ROOT / "submissions" / "JAC-R3" / "analysis"
+    d = json.loads((r3 / "index_benchmark_r3_raw_given.json").read_text())
     ps = d["per_system"]
     # JAC R1 (referee 1, 5iii): the same benchmark with the crystal system NOT supplied
-    du = json.loads((ROOT / "phase15_results" / "index_cells_test1000_unknown.json").read_text())
+    du = json.loads((r3 / "index_benchmark_r3_raw_unknown.json").read_text())
     psu = du["per_system"]
     order = ["cubic", "tetragonal", "hexagonal", "trigonal",
              "orthorhombic", "monoclinic", "triclinic"]

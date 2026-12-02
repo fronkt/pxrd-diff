@@ -112,6 +112,12 @@
 \newunicodechar{₁}{\ensuremath{_1}}
 \newunicodechar{₂}{\ensuremath{_2}}
 \newunicodechar{₃}{\ensuremath{_3}}
+\newunicodechar{₄}{\ensuremath{_4}}
+\newunicodechar{₅}{\ensuremath{_5}}
+\newunicodechar{₆}{\ensuremath{_6}}
+\newunicodechar{₇}{\ensuremath{_7}}
+\newunicodechar{₈}{\ensuremath{_8}}
+\newunicodechar{₉}{\ensuremath{_9}}
 \newunicodechar{⁰}{\ensuremath{^0}}
 \newunicodechar{¹}{\ensuremath{^1}}
 \newunicodechar{²}{\ensuremath{^2}}
@@ -176,20 +182,24 @@ reported.
 \section{Abstract}\label{abstract}
 
 Inverting a one-dimensional powder X-ray diffraction (PXRD) pattern to a
-crystal structure remains an open problem. This paper uses a conditional
-diffusion model, PXRD-Diff, to measure where the inversion fails rather
-than to compete with larger systems. Review of the released code showed
-that the coordinate model of the earlier versions never learned; it is
-replaced here by a periodic denoiser in the style of DiffCSP (14.9 M
-parameters, Niggli-reduced MP-20 cells), and every number of the earlier
-versions is superseded. On 1000 MP-20 test structures at three sampling
-seeds of one trained model, with 20 samples per pattern selected by
-simulated-pattern agreement and no refinement, the match rate is 79.8 \%
-{[}78.4, 81.2{]} with the true cell, 40.9 \% {[}39.2, 42.7{]} when the
-cell is generated with the coordinates, 41.4 \% {[}39.6, 43.1{]} when a
-classical autoindexer supplied with the true crystal system provides it
-(37.7 \% without the crystal system), and 34.6 \% {[}32.9, 36.3{]} when
-the pattern is withheld. The pattern, through conditioning and sample
+crystal structure remains an open problem. The longer-term aim is a
+component of structure determination that proposes complete candidate
+structures from a pattern and the unit-cell contents, for testing and
+refinement by established methods. This paper uses a conditional
+diffusion model, PXRD-Diff, to measure where such a component fails on
+known structures, and records the approaches and implementation errors
+that did not work. Review of the released code showed that the
+coordinate model of the earlier versions never learned; it is replaced
+here by a periodic denoiser in the style of DiffCSP (14.9 M parameters,
+Niggli-reduced MP-20 cells), and every number of the earlier versions is
+superseded. On 1000 MP-20 test structures at three sampling seeds of one
+trained model, with 20 samples per pattern selected by simulated-pattern
+agreement and no refinement, the match rate is 79.8 \% {[}78.4, 81.2{]}
+with the true cell, 40.9 \% {[}39.2, 42.7{]} when the cell is generated
+with the coordinates, 41.4 \% {[}39.6, 43.1{]} when a classical
+autoindexer supplied with the true crystal system provides it (37.7 \%
+without the crystal system), and 34.6 \% {[}32.9, 36.3{]} when the
+pattern is withheld. The pattern, through conditioning and sample
 selection, therefore adds 6.3 points over the unit-cell contents alone
 (paired McNemar p = 3 × 10⁻¹³), and the cell accounts for a 39-point gap
 (1189 structure-seeds gained with the true cell, 21 lost). A
@@ -228,6 +238,27 @@ under mutually incompatible evaluation protocols, and their failure
 modes are seldom catalogued. A practitioner cannot easily form a
 calibrated expectation of \emph{what is hard} about PXRD inversion.
 
+\textbf{Objective.} The longer-term crystallographic objective is a
+generator of complete candidate structures for structure determination
+from powder diffraction data. Given a measured pattern and the unit-cell
+contents, it would propose a cell and atomic coordinates that a
+crystallographer then tests against the data and refines, as
+direct-space programs such as DASH (David \emph{et al.}, 2006) and FOX
+(Favre-Nicolin \& Černý, 2002) generate trial structures by global
+optimisation, but with the trials drawn from a prior learned on known
+structures. This paper does not reach that objective. It measures a
+necessary step, the reconstruction of known structures from ideal
+simulated patterns, and asks which part of that reconstruction fails.
+The answer has two uses. For crystallographers, it places the failure in
+the recovery of the unit cell, the step classical indexing already
+performs, which bears on how a learned generator and an indexer should
+be combined (Section 6). For developers of similar tools, the paper is a
+record of what did not work and how it was found: the coordinate model
+of the earlier versions never trained, a refinement step destroyed
+correct structures, and the indexer control was handed cells in the
+wrong setting (Section 5.5, Appendix A). Section 7.2 lists the steps
+between this measurement and the objective.
+
 We build a reproducible conditional diffusion model (\textbf{PXRD-Diff})
 and use it as a measuring instrument. Its decisive feature is that one
 trained network runs in four modes that differ only in where the unit
@@ -264,7 +295,10 @@ earlier versions never trained (Section 5.5(h)). Contributions:
   (436 gained, 246 lost). The lift is concentrated in high-symmetry
   structures (cubic 75.4 → 94.0 \%), and for monoclinic and triclinic
   structures the pattern-conditioned mode matches fewer than the
-  null-pattern mode, a post-hoc split (Section 5.2).
+  null-pattern mode, a post-hoc split (Section 5.2). Where a different
+  polymorph of the same formula is in the training set, the lift is 9.1
+  points and the model returns that training polymorph less often
+  (Section 5.6).
 \item
   \textbf{A classical control, corrected.} A Q-space autoindexer
   supplies the cell. Its cells were handed to the model in the
@@ -526,8 +560,9 @@ including an all-NaN cell (\texttt{tests/test\_csp\_model.py}). In the
 given-cell modes the cell is held at the supplied clean cell throughout,
 with the supplied-cell flag set, as in training. Sampled cell parameters
 are clipped to \((a,b,c) \in [0.5, 100]\) Å and
-\((\alpha,\beta,\gamma) \in [10^\circ, 170^\circ]\); an invalid or
-unbuildable cell is scored as a miss.
+\((\alpha,\beta,\gamma) \in [10^\circ, 170^\circ]\); a cell outside
+these bounds, a cell whose metric tensor is not positive definite
+(Section 5.5(l)) and an unbuildable cell are scored as misses.
 
 \textbf{Selection, no refinement.} Each pattern receives 20 samples, and
 the one whose simulated pattern (Section 3.5) has the highest Pearson
@@ -600,16 +635,20 @@ receives, so the given-system indexer is an optimistic control rather
 than a fair competitor; the unknown-system run below removes it.
 
 \textbf{Accuracy (n = 1000 MP-20 test).} With the system given (Figure
-2): 48.8 \% strict cell match, 1.45 Å mean absolute error (MAE) in cell
-length. Per crystal system: cubic 52.9 \% / 1.14 Å, tetragonal 52.8 \% /
-0.96 Å, hexagonal 77.9 \% / 0.53 Å, orthorhombic 59.8 \% / 0.96 Å,
-trigonal 43.3 \% / 4.62 Å, monoclinic 18.9 \% / 1.76 Å, triclinic 0 \%.
-Monoclinic and triclinic cells have four or more free parameters and the
-search becomes hypothesis-capped; a GSAS-II (Toby \& Von Dreele, 2013)
-adapter for that path (\texttt{src/pxrd\_diff/indexer\_gsas.py}) hangs
-on these patterns inside \texttt{findBestCell} and is experimental
-(Section 7). Patterns the indexer cannot index (39 of 1000) are scored
-as misses.
+2): 49.5 \% strict cell match, 1.74 Å mean absolute error (MAE) in cell
+length. Per crystal system: cubic 53.4 \% / 1.91 Å, tetragonal 53.3 \% /
+1.22 Å, hexagonal 77.9 \% / 0.61 Å, orthorhombic 61.3 \% / 1.11 Å,
+trigonal 45.4 \% / 4.59 Å, monoclinic 18.9 \% / 1.83 Å, triclinic 0 \%.
+These grade the cell the indexer returns. The first two versions of this
+paper graded it after a sub-cell correction that used the reference
+structure's atom count (48.8 \%, 1.45 Å); that correction is no longer
+applied, and the length error rises because a sub-cell is now graded at
+its own lengths (Section 5.5(m)). Monoclinic and triclinic cells have
+four or more free parameters and the search becomes hypothesis-capped; a
+GSAS-II (Toby \& Von Dreele, 2013) adapter for that path
+(\texttt{src/pxrd\_diff/indexer\_gsas.py}) hangs on these patterns
+inside \texttt{findBestCell} and is experimental (Section 7). Patterns
+the indexer cannot index (39 of 1000) are scored as misses.
 
 \textbf{Without the crystal system.} Cubic, tetragonal, hexagonal,
 orthorhombic and monoclinic cells are searched in that order, highest
@@ -618,34 +657,35 @@ programs use (de Wolff, 1968; Werner \emph{et al.}, 1985; Boultif \&
 Louër, 2004): the first type whose best cell indexes every observed line
 with M20 ≥ 10, and if none does, the highest-M20 cell among those
 indexing every line. The reported system is the metric symmetry of the
-returned cell. This reaches 43.4 \% strict cell match {[}40.4, 46.5{]}
-with a 1.67 Å mean length MAE, against 48.8 \% {[}45.7, 51.9{]} and 1.45
+returned cell. This reaches 44.0 \% strict cell match {[}41.0, 47.1{]}
+with a 2.00 Å mean length MAE, against 49.5 \% {[}46.4, 52.6{]} and 1.74
 Å with the system given, and recovers the lattice type for 65.4 \% of
-patterns. Paired on the same structures, removing the system loses 65
-cells and gains 9 (McNemar p \textless{} 10⁻¹⁰): under ideal peak
-positions the crystal-system prior is worth about five points to the
-indexer. A first implementation that kept the highest M20 across lattice
-types reached only 24.3 \%, because M20 carries no penalty for free
-parameters and a four-parameter monoclinic sub-cell can out-score the
-true cubic cell on a few exact lines (ScAlRh₂, mp-867922: M20 = 2182
-against 1231); that run is released beside the final one
+patterns. Paired on the same structures, removing the system loses 66
+cells and gains 11 (McNemar p = 1 × 10⁻¹⁰): under ideal peak positions
+the crystal-system prior is worth about five points to the indexer. A
+first implementation that kept the highest M20 across lattice types
+reached only 24.3 \%, because M20 carries no penalty for free parameters
+and a four-parameter monoclinic sub-cell can out-score the true cubic
+cell on a few exact lines (ScAlRh₂, mp-867922: M20 = 2182 against 1231);
+that run is released beside the final one
 (\texttt{-\/-unknown-rule\ maxm20}).
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 2. Per-system indexer accuracy. (a) Strict indexing rate with the crystal system given (blue) and unknown (orange; acceptance rule of Section 3.6), and the consistent rate with the system given (light blue: the returned cell indexes at least 90 \% of the observed lines, whether or not it is the reference cell), on n = 1000 MP-20 test patterns; dashed line, overall strict rate (48.8 \% given, 43.4 \% unknown). (b) Mean cell-length error with the system given; dashed line, overall (1.45 Å). Hexagonal, tetragonal and orthorhombic cells carry mean length errors of 1 Å or less, trigonal and monoclinic errors exceed 1.7 Å, and triclinic cells are not indexed with the system given. The strict rate is graded against the conventional standard cell (Section 3.6).}]{fig4_indexer_bench.pdf}}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 2. Per-system indexer accuracy. (a) Strict indexing rate with the crystal system given (blue) and unknown (orange; acceptance rule of Section 3.6), and the consistent rate with the system given (light blue: the returned cell indexes at least 90 \% of the observed lines, whether or not it is the reference cell), on n = 1000 MP-20 test patterns; dashed line, overall strict rate (49.5 \% given, 44.0 \% unknown). (b) Mean cell-length error with the system given; dashed line, overall (1.74 Å). Hexagonal cells carry a mean length error below 1 Å, tetragonal and orthorhombic cells 1.1 to 1.2 Å, monoclinic and cubic cells 1.8 to 1.9 Å and trigonal cells 4.6 Å; triclinic cells are not indexed with the system given. Both panels grade the cell the indexer returns against the conventional standard cell, with no sub-cell correction (Section 3.6).}]{fig4_indexer_bench.pdf}}
 \caption{\textbf{Figure 2. Per-system indexer accuracy.} (a) Strict
 indexing rate with the crystal system given (blue) and unknown (orange;
 acceptance rule of Section 3.6), and the consistent rate with the system
 given (light blue: the returned cell indexes at least 90 \% of the
 observed lines, whether or not it is the reference cell), on n = 1000
-MP-20 test patterns; dashed line, overall strict rate (48.8 \% given,
-43.4 \% unknown). (b) Mean cell-length error with the system given;
-dashed line, overall (1.45 Å). Hexagonal, tetragonal and orthorhombic
-cells carry mean length errors of 1 Å or less, trigonal and monoclinic
-errors exceed 1.7 Å, and triclinic cells are not indexed with the system
-given. The strict rate is graded against the conventional standard cell
-(Section 3.6).}\label{fig:indexer}
+MP-20 test patterns; dashed line, overall strict rate (49.5 \% given,
+44.0 \% unknown). (b) Mean cell-length error with the system given;
+dashed line, overall (1.74 Å). Hexagonal cells carry a mean length error
+below 1 Å, tetragonal and orthorhombic cells 1.1 to 1.2 Å, monoclinic
+and cubic cells 1.8 to 1.9 Å and trigonal cells 4.6 Å; triclinic cells
+are not indexed with the system given. Both panels grade the cell the
+indexer returns against the conventional standard cell, with no sub-cell
+correction (Section 3.6).}\label{fig:indexer}
 \end{figure}
 
 \textbf{From the indexed cell to the model's cell.} The indexer returns
@@ -678,33 +718,39 @@ candidate cell and 177 get two to four. Each candidate cell receives an
 equal share of the 20 samples (four slots of five samples, filled
 cyclically), and the selection of Section 3.4 picks among all 20. For
 reference only, and not used to build the cells, a candidate equals the
-stored cell (pymatgen \texttt{find\_mapping}, lengths within 2 \%,
-angles within 1°) for 509 of 1000 patterns with the system given and 465
-without it, against 284 and 268 for the cells as indexed.
+stored cell (volumes within 6 \% and a \texttt{pymatgen}
+\texttt{find\_mapping} basis match, lengths within 2 \%, angles within
+1°) for 487 of 1000 patterns with the system given and 444 without it,
+against 265 and 248 for the cells as indexed. The indexed cells that A6
+converts had passed through the benchmark's sub-cell correction, which
+enlarges any indexed cell holding less than 9 Å³ per atom of the
+reference structure's conventional cell; Section 5.5(m) measures what
+that step contributed.
 
 \subsection{3.7 Pre-registered checks}\label{pre-registered-checks}
 
-Each stage of the redesign had a pass criterion fixed in the project log
-before it ran, together with the action on failure; amendments were
-dated and fixed before the runs they govern. The checks were: G0, unit
-tests of the periodic denoiser (the wrapped-normal score equals the
-autograd derivative of its log-density; the output is unchanged under a
-global periodic shift, under +1 on a single coordinate and under atom
-permutation; padding is inert; changing the pattern changes the output);
-G1, a CPU overfit test on 256 training structures; G2, the coordinate
-loss and the input sensitivity of the denoiser after 10 000 GPU steps;
-G3, the null-pattern mode, one sample, scored with DiffCSP's matcher on
-the 1000 test structures, required to reach at least 45 \% (DiffCSP
-reports 51.5 \% on this task); G4, the lattice-source comparison of
-Section 5.2. G1 failed its bar for the first redesign (mean coordinate
-loss 0.834 against \textless{} 0.5 after 3000 CPU steps) and was
-overridden because G2 passed on real data; G3 failed for both trained
-versions (Section 5.1). G4 was run on the second version under an
-amendment (A5) taken after G3 failed, and is read against the model's
-own null-pattern arm rather than against DiffCSP. The indexer conversion
-above is amendment A6, fixed and committed before its runs; the cells as
-first run are reported beside it. The log (\texttt{tasks/todo.md}) and
-every amendment commit are in the released repository.
+Each stage of the redesign had a pass criterion committed to the
+repository before it ran, together with the action on failure;
+amendments were dated and fixed before the runs they govern. The checks
+were: G0, unit tests of the periodic denoiser (the wrapped-normal score
+equals the autograd derivative of its log-density; the output is
+unchanged under a global periodic shift, under +1 on a single coordinate
+and under atom permutation; padding is inert; changing the pattern
+changes the output); G1, a CPU overfit test on 256 training structures;
+G2, the coordinate loss and the input sensitivity of the denoiser after
+10 000 GPU steps; G3, the null-pattern mode, one sample, scored with
+DiffCSP's matcher on the 1000 test structures, required to reach at
+least 45 \% (DiffCSP reports 51.5 \% on this task); G4, the
+lattice-source comparison of Section 5.2. G1 failed its bar for the
+first redesign (mean coordinate loss 0.834 against \textless{} 0.5 after
+3000 CPU steps) and was overridden because G2 passed on real data; G3
+failed for both trained versions (Section 5.1). G4 was run on the second
+version under an amendment (A5) taken after G3 failed, and is read
+against the model's own null-pattern arm rather than against DiffCSP.
+The indexer conversion above is amendment A6, fixed and committed before
+its runs; the cells as first run are reported beside it.
+\texttt{PREREGISTRATION.md} in the released repository lists every
+registration and amendment with the commit that fixed it.
 
 \section{4. Experiments}\label{experiments}
 
@@ -1055,16 +1101,18 @@ structure-seeds over the arm as first run and loses 2 (p = 2 × 10⁻¹⁶⁶).
 The \(k = 2\) group is the hardest to convert: an orthorhombic or
 monoclinic cell with \(k = 2\) admits up to four centrings, so its 20
 samples are split over up to four candidate cells. Where a candidate
-equals the stored cell (509 structures with the crystal system given, a
-post-hoc split), the corrected arm matches 76.8 \% of structure-seeds
-against the oracle's 85.1 \% on the same ones; where none does (491
-structures), it matches 4.7 \%. The indexer arm is therefore limited by
+equals the stored cell (487 structures with the crystal system given, a
+post-hoc split), the corrected arm matches 80.2 \% of structure-seeds
+against the oracle's 85.8 \% on the same ones; where none does (513
+structures), it matches 4.5 \%. The indexer arm is therefore limited by
 indexing, not by the conversion: once it holds the right cell it
-performs nearly as the oracle does, and 34 of the 38 points between it
-and the oracle come from the 491 structures whose cell it does not
+performs nearly as the oracle does, and 36 of the 38 points between it
+and the oracle come from the 513 structures whose cell it does not
 recover. Without the crystal system the right cell is among the
-candidates for 465 structures and the arm matches 77.1 \% of their
-structure-seeds.
+candidates for 444 structures and the arm matches 80.7 \% of their
+structure-seeds. (These counts were 509, 76.8 \%, 465 and 77.1 \% in the
+second revision; the cell comparison then also accepted a sub-lattice of
+the stored cell, Section 5.5(n).)
 
 \textbf{\(Z_\text{f}\) downstream (the second report's question 3).} The
 model is given \(Z_\text{f}\) through the atom list. Counting as a miss
@@ -1188,13 +1236,14 @@ wide.}\label{fig:threeway}
 corrections}\label{code-audit-and-corrections}
 
 The referees' reading of the released code found (a)--(c) in the first
-round and (f)--(g) in the second. A systematic comparison of the text
-with the released records found (d), (e) and (k): it checked each
-equation of Section 3 against the function implementing it, each setting
-against the arguments stored in the released checkpoint, and each quoted
-number against its released record. This revision's own checks found
-(h)--(j). Items (a)--(e) were corrected in the first revision; (f)--(k)
-are corrected here.
+round, (f)--(g) in the second and (l)--(m) in the third. A systematic
+comparison of the text with the released records found (d), (e) and (k):
+it checked each equation of Section 3 against the function implementing
+it, each setting against the arguments stored in the released
+checkpoint, and each quoted number against its released record. The
+second revision's own checks found (h)--(j), and this revision's found
+(n). Items (a)--(e) were corrected in the first revision, (f)--(k) in
+the second and (l)--(n) in this one.
 
 \begin{enumerate}
 \def\labelenumi{(\alph{enumi})}
@@ -1334,13 +1383,163 @@ are corrected here.
   the all-correct threshold of 0.1 is in those units. And
   ``composition'' understated the unit-cell contents the model receives
   (Section 3.1).
+\item
+  \emph{Cell validity (third report).} \texttt{is\_valid\_lattice()} in
+  \texttt{scripts/03\_sample.py} tested each cell length and angle
+  against fixed bounds, but not the three angles together. A triple such
+  as 30°, 30°, 100° passes those bounds and describes no cell, and
+  \texttt{pymatgen}'s \texttt{Lattice.from\_parameters} then returns a
+  flattened cell instead of raising an error. The function now also
+  requires a positive-definite metric tensor,
+  \(1 - \cos^2\alpha - \cos^2\beta - \cos^2\gamma + 2\cos\alpha\cos\beta\cos\gamma > 0\).
+  None of the 20 766 structures saved by the Phase 19 runs has a cell
+  that fails it, so no reported number changes
+  (\texttt{analysis/m1\_metric\_check.py}).
+\item
+  \emph{Sub-cell correction in the indexing benchmark (third report).}
+  Peak positions alone cannot tell a cell from a denser sub-cell.
+  \texttt{volume\_correct()} in \texttt{scripts/09\_index\_benchmark.py}
+  resolved the ambiguity by enlarging any indexed cell that held less
+  than 9 Å³ per atom, multiplying all three lengths by \(k^{1/3}\) for
+  the smallest \(k \in \{1, 2, 3, 4, 6, 8\}\) that cleared the floor.
+  The referee's two objections hold: a uniform scaling is not in general
+  an integer supercell transformation, and the atom count it divided by
+  was that of the reference structure's conventional cell. We reran the
+  benchmark with the factor and the indexer's own cell recorded for
+  every pattern; the rerun reproduces every stored cell. The correction
+  rescaled 253 of the 961 cells indexed with the crystal system given
+  and 281 of 1000 without it. With the system given it helped once and
+  hurt eight times: one of the 488 strict matches needed it, and it
+  enlarged eight correct conventional cells of dense structures (about 8
+  Å³ per atom). Without the system it was needed for none of the 434
+  strict matches and enlarged six correct cells. Graded on the indexer's
+  own cells, with no atom count used, the strict rate is 49.5 \% with
+  the system given and 44.0 \% without it, against 48.8 and 43.4 \% as
+  first reported; by the rule fixed before the rerun, Section 3.6 and
+  Figure 2 now report the indexer's own cells. The A6 indexer arms took
+  their cells from the rescaled ones. Built from the indexer's own
+  cells, the candidates change for those 253 patterns with the system
+  given and 281 without it; the stored cell is then among them for 494
+  patterns instead of 487 (455 instead of 444 without the system). A
+  rerun of the arm would resample only the changed patterns. The arm
+  matched 40 of their 759 structure-seeds (1.3 points of the 3000), and
+  the indexer's own cells recover the stored cell for 8 of them instead
+  of 1, so we expect the 41.4 \% to move by about a point. Without the
+  system the arm matched 30 of 843 such structure-seeds (1.0 point) and
+  the stored cell is recovered for 12 of those patterns instead of 1, so
+  the same holds for its 37.7 \%. We did not rerun the arm
+  (\texttt{analysis/v1\_volume\_correct\_audit.py},
+  \texttt{analysis/v1b\_changed\_rows.py},
+  \texttt{analysis/v1c\_regrade\_raw.py}). The conventional-cell atom
+  count of the reference structure entered the indexer arms only through
+  this step. The robustness sweep of Section 7.1 uses its own copy of
+  the function (\texttt{scripts/09b\_index\_robustness.py}), in the same
+  way under every condition it compares.
+\item
+  \emph{Cell comparison (found in this revision).}
+  \texttt{same\_lattice()} (\texttt{src/pxrd\_diff/centring.py}), which
+  decides whether a candidate cell equals the stored cell, relied on
+  \texttt{pymatgen}'s \texttt{find\_mapping}. That search accepts any
+  three lattice vectors with the target's lengths and angles and rejects
+  only a singular choice, so it also accepted a sub-lattice: a cubic
+  cell with \(a\) = 3.12 Å ``equalled'' the 4.41 Å, 60° primitive cell
+  of a face-centred lattice with \(a\) = 6.24 Å, which has twice its
+  volume. The function now requires equal volumes (within 6 \%) before
+  it looks for a mapping. It enters only post-hoc counts and the removal
+  of duplicate candidates of equal volume, so the A6 cells are unchanged
+  (regenerated and compared) and no match rate changes. The counts in
+  Sections 3.6 and 5.3 change from 509, 465, 284 and 268 to 487, 444,
+  265 and 248, and the corrected arm's rate on structures whose cell it
+  recovers from 76.8 to 80.2 \%
+  (\texttt{analysis/a6\_analysis\_fixed\_same\_lattice.json},
+  \texttt{tests/test\_r3\_fixes.py}). We found it while auditing (m),
+  when the comparison reported that a cell of half the stored volume
+  recovered the stored cell.
 \end{enumerate}
 
 The corrected code, the per-structure records, the audit scripts and the
-tests for (a), (f), (g) and (j)
+tests for (a), (f), (g), (j) and (l)--(n)
 (\texttt{tests/test\_debye\_form\_factor.py},
 \texttt{tests/test\_r2\_fixes.py}, \texttt{tests/test\_csp\_model.py},
-\texttt{tests/test\_centring.py}) are in the released repository.
+\texttt{tests/test\_centring.py}, \texttt{tests/test\_r3\_fixes.py}) are
+in the released repository; the third-round analyses are under
+\texttt{paper/submissions/JAC-R3/analysis/}.
+
+\subsection{5.6 Polymorphs of the same
+composition}\label{polymorphs-of-the-same-composition}
+
+The third report asked whether the model can tell polymorphs apart,
+which separates what the pattern contributes from what the model learned
+about a composition in training. Of the 1000 test structures, 188 have a
+reduced formula that also occurs in the MP-20 training set as a
+different Materials Project entry. For 117 of them a training entry of
+that formula has the same number of atoms in its stored cell, so the
+unit-cell contents the model receives cannot tell the two apart. The
+analysis was specified before it was run (Phase 20,
+\texttt{PREREGISTRATION.md}); it is descriptive and has no pass bar.
+
+\textbf{Table 5.} Match rate by whether a polymorph of the same formula
+is in the training set (paper matcher, \% of structure-seeds, three
+sampling seeds pooled). The last column is the paired comparison of the
+learned-cell and null-pattern modes: structure-seeds matched only by the
+learned-cell mode / only by the null-pattern mode, exact McNemar p.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Test structures
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+n
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Null pattern
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Learned cell
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+True cell
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Indexer cell (A6)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Learned vs null
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+formula in training set & 188 & 19.3 & 28.4 & 70.0 & 33.2 & 93 / 42, p =
+1 × 10⁻⁵ \\
+of which identical cell contents & 117 & 16.2 & 22.5 & 65.8 & 25.4 & 50
+/ 28, p = 0.017 \\
+formula not in training set & 812 & 38.1 & 43.8 & 82.1 & 43.3 & 343 /
+204, p = 3 × 10⁻⁹ \\
+\end{longtable}
+}
+
+Structures with a polymorph in the training set are harder for every
+arm, the true cell included. The pattern adds 9.1 points over the
+null-pattern mode on them and 5.7 points on the rest; the difference
+between the two lifts was not tested. Comparing each selected structure
+with the training entries of its formula shows where the errors go. On
+the 188 structures, the null-pattern sample matches a training polymorph
+and not the test structure for 89 of 564 structure-seeds (15.8 \%),
+against 56 (9.9 \%) for the learned-cell mode; on the 117 with identical
+cell contents, 70 of 351 (19.9 \%) against 39 (11.1 \%). A further 37
+and 34 structure-seeds match both, where the test and training entries
+are near-duplicates under the matcher. Without the pattern the model
+often returns the polymorph it saw in training; with the pattern it does
+so less often and matches the test structure more often. MP-20 test
+holds only three pairs of structures with identical cell contents
+(Li₂MnCoO₄, MgPb₅ and Y₂Mg), and the learned-cell mode matches neither
+member of any pair at any seed, so a direct pairwise test needs a
+purpose-built set (Section 7.2). StructureMatcher at the paper
+tolerances; \texttt{analysis/p1\_polymorphs.py}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1369,21 +1568,27 @@ structures the pattern-conditioned mode does worse than the null-pattern
 mode (Section 5.2). That split is post hoc, and two explanations are
 open: the conditioning may pull the generated cell towards the wrong
 lattice, or the selection among samples, which uses a 256-bin simulated
-pattern, may prefer a wrong cell whose coarse pattern happens to fit.
-The given-cell arms bear on the second: with the cell fixed, the
-selection picks among coordinate samples only, and the oracle's
-low-symmetry rates (61.0 \% monoclinic, 37.3 \% triclinic) are far above
-the learned cell's. We read the result as evidence that the
-pattern-to-cell step is not learned well by this model, not as a
-property of PXRD inversion in general.
+pattern that samples each peak rather than integrating it (Section 7.2),
+may prefer a wrong cell whose coarse pattern happens to fit. The
+given-cell arms bear on the second: with the cell fixed, the selection
+picks among coordinate samples only, and the oracle's low-symmetry rates
+(61.0 \% monoclinic, 37.3 \% triclinic) are far above the learned
+cell's. We read the result as evidence that the pattern-to-cell step is
+not learned well by this model, not as a property of PXRD inversion in
+general. The polymorph split of Section 5.6 shows the other side: where
+the composition alone is ambiguous, because a different polymorph of the
+same formula is in the training set, the pattern adds 9.1 points and
+lowers the share of samples that reproduce the training polymorph from
+15.8 to 9.9 \%, so on that subset the pattern carries information the
+composition does not.
 
 \textbf{A classical cell does as well as the learned one, and is limited
 by indexing.} Supplied with the true crystal system, the classical
 indexer's cells, converted to the primitive setting the model works in,
 give 41.4 \%, level with the learned cell (p = 0.69), and without the
 crystal system 37.7 \%. Where the indexer recovers the cell the model
-matches nearly as often as with the true cell (76.8 against 85.1 \% of
-the same structure-seeds); where it does not, almost never (4.7 \%). The
+matches nearly as often as with the true cell (80.2 against 85.8 \% of
+the same structure-seeds); where it does not, almost never (4.5 \%). The
 indexer's limit is the indexing itself, which fails for about half the
 patterns even with exact peak positions and is weakest for cubic and
 low-symmetry cells (Section 3.6). The learned and the indexed cell
@@ -1415,7 +1620,10 @@ what makes it testable.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{7. Limitations}\label{limitations}
+\section{7. Limitations and further
+development}\label{limitations-and-further-development}
+
+\subsection{7.1 Limitations}\label{limitations}
 
 \begin{itemize}
 \tightlist
@@ -1475,6 +1683,77 @@ what makes it testable.
   and \(R_{wp}\).
 \end{itemize}
 
+\subsection{7.2 Further development}\label{further-development}
+
+The objective of Section 1 needs more than this measurement. The steps
+below were raised in the third review; each is either a test the present
+records cannot answer or a change to the method.
+
+\textbf{Measured patterns.} Every pattern here is an ideal simulation.
+The next test is measured data. The RRUFF database (Lafuente \emph{et
+al.}, 2015) pairs powder patterns of minerals with their refined
+structures, so the same compounds can be scored from a simulated and
+from a measured pattern. That comparison separates the cost of real-data
+effects (background, instrument profile, preferred orientation, zero
+shift) from the cost of the inversion itself. Two obstacles are known in
+advance: many RRUFF minerals have more than MP-20's 20 atoms per cell,
+and the encoder was trained on one wavelength and one 2θ grid, so
+measured patterns would have to be resampled to it. The indexer arm
+would also inherit the indexer's sensitivity to peak-position errors
+(Section 7.1).
+
+\textbf{The selection score.} The score that picks one of the 20 samples
+evaluates the simulator on 256 points over 5--90° 2θ, a 0.33° step, with
+a peak FWHM of 0.1°, and the target pattern is interpolated to the same
+points. A reflection is therefore sampled, not integrated, and its
+sampled height depends on how close it lies to a grid point. Over the
+first 1000 test structures the score sees on average 32 \% of each
+peak's height (intensity-weighted mean), and 24 \% of reflections fall
+below 1 \% of their height. Candidate and target are sampled at the same
+points, so coordinate samples in one fixed cell are compared
+consistently, but each reflection enters the score with a weight set by
+its position as well as its intensity, and between two candidate cells
+the score also responds to where the peaks fall relative to the grid.
+The reflection range of the score, \(|h|,|k|,|l| \le 5\), truncates
+further. Reaching 90° needs a larger range for 61.8 \% of the stored
+test cells and 60.6 \% of the cells the learned-cell mode generates; the
+reflections outside it carry on average 4.4 \% of the integrated
+intensity, and more than 10 \% for 12.9 \% of the structures. The range
+\(\le 10\), the simulator's default, leaves out 0.34 \% on average but
+is still short for 7.0 \% of the cells
+(\texttt{analysis/h1\_miller\_grid.py}; Appendix C gives the effect on
+the pattern correlation). A fine grid with the reflection range set from
+each cell, or a comparison of reflection positions and integrated
+intensities instead of binned profiles, would use the pattern fully.
+That change may raise the learned-cell and indexer rates and bears
+directly on the open explanation of the low-symmetry deficit in Section
+6. The released records keep only the selected sample, so testing it
+needs a new sampling run, which this revision does not include.
+
+\textbf{A crystallographic filter on the cell.} Peak positions alone
+test a candidate cell. A sampled cell that leaves observed lines
+unindexed, or indexes them with a low de Wolff M20, can be rejected
+before its coordinates are scored, with the acceptance rule of Section
+3.6. Such a filter costs little next to sampling and could remove wrong
+cells whose coarse simulated pattern happens to fit.
+
+\textbf{Polymorphs.} Section 5.6 is a first look. A direct test needs
+pairs of polymorphs with identical cell contents in the evaluation set,
+so that the null-pattern input is identical and only the pattern
+differs; MP-20 test holds three such pairs. A purpose-built set of
+polymorph pairs from the Materials Project or the ICSD would measure how
+much of a match comes from the pattern and how much from what the model
+learned about the composition.
+
+\textbf{Implementation checks.} The third report also asked for three
+checks of the released code; they are items (l) and (m) of Section 5.5.
+The cell-validity check changes no reported structure. The sub-cell
+correction used the reference structure's atom count, so the stand-alone
+indexing benchmark is now graded on the indexer's own cells (49.5 and
+44.0 \% strict), and the indexer arms of the model, whose cells passed
+through it, would move by about a point if rerun. Auditing it also
+exposed a defect in the cell comparison, item (n).
+
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{8. Conclusion}\label{conclusion}
@@ -1499,8 +1778,11 @@ their PXRD-Diff numbers, and this revision found and corrected a
 refinement step that destroyed matches and an indexer-arm defect that
 zeroed every centred lattice. On one harness deCIFer, PXRDnet and
 DiffractGPT reach 73.8, 30.0 and 18.9 \%. Code, the checkpoint, the
-pre-registration log with its amendments, all per-structure records and
-both indexer paths are released.
+pre-registrations with their amendments, all per-structure records and
+both indexer paths are released. Toward the longer-term objective, a
+generator of candidate structures for structure determination from
+powder data, the next steps are measured patterns and a selection score
+that uses the whole pattern (Section 7.2).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1540,10 +1822,11 @@ This research received no external funding.
 
 \section{Data and Code Availability}\label{data-and-code-availability}
 
-Source code, the pre-registration log with its amendments, the run logs
-and all per-structure evaluation records are openly available in the
-GitHub repository at https://github.com/fronkt/pxrd-diff, and are
-archived with the trained checkpoints at Zenodo under the concept DOI
+Source code, the pre-registrations with their amendments (indexed by
+commit in \texttt{PREREGISTRATION.md}), the run logs and all
+per-structure evaluation records are openly available in the GitHub
+repository at https://github.com/fronkt/pxrd-diff, and are archived with
+the trained checkpoints at Zenodo under the concept DOI
 \href{https://doi.org/10.5281/zenodo.20738993}{10.5281/zenodo.20738993},
 which resolves to the latest version. The version archived for this
 revision (source at the revised commit, the Phase 19 checkpoint and the
@@ -1553,7 +1836,8 @@ Earlier versions, with the v21 and v22 checkpoints, remain under the
 concept DOI. The MP-20 dataset is publicly available via the CDVAE
 benchmark. All experiments reproduce from \texttt{requirements.txt} and
 the \texttt{scripts/} pipeline; the box scripts that ran them are under
-\texttt{paper/submissions/JAC-R2/box/}.
+\texttt{paper/submissions/JAC-R2/box/}, and the analyses added in the
+third round under \texttt{paper/submissions/JAC-R3/analysis/}.
 
 \section{Ethics Declaration}\label{ethics-declaration}
 
@@ -1580,6 +1864,10 @@ code at \texttt{github.com/atomgptlab/atomgpt}.
 Cuocci, C., Corriero, N., Dell'Aera, M., Falcicchio, A., Rizzi, R. \&
 Altomare, A. (2022). \emph{Comput. Mater. Sci.} \textbf{210}, 111465.
 DOI: 10.1016/j.commatsci.2022.111465.
+
+David, W. I. F., Shankland, K., van de Streek, J., Pidcock, E.,
+Motherwell, W. D. S. \& Cole, J. C. (2006). \emph{J. Appl. Cryst.}
+\textbf{39}, 910--915. DOI: 10.1107/S0021889806042117.
 
 de Wolff, P. M. (1968). \emph{J. Appl. Cryst.} \textbf{1}, 108--113.
 DOI: 10.1107/S002188986800508X.
@@ -1613,6 +1901,11 @@ from powder diffraction data using autoregressive language models.
 
 Křivý, I. \& Gruber, B. (1976). \emph{Acta Cryst.} A\textbf{32},
 297--298. DOI: 10.1107/S0567739476000636.
+
+Lafuente, B., Downs, R. T., Yang, H. \& Stone, N. (2015). In
+\emph{Highlights in Mineralogical Crystallography}, edited by T.
+Armbruster \& R. M. Danisi, pp.~1--30. Berlin: De Gruyter. DOI:
+10.1515/9783110417104-003.
 
 Lai, Q., Xu, F., Yao, L., Gao, Z., Liu, S., Wang, H., Lu, S., He, D.,
 Wang, L., Zhang, L., Wang, C. \& Ke, G. (2025). \emph{Adv. Sci.}
@@ -1674,7 +1967,7 @@ runs are in the released repository under
 \texttt{paper/submissions/JAC-R1/analysis/} and
 \texttt{paper/submissions/JAC-R2/analysis/}, the released checkpoints
 are in the Zenodo archive (Data and Code Availability), and the
-pre-registration log is \texttt{tasks/todo.md}.
+pre-registrations are listed by commit in \texttt{PREREGISTRATION.md}.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -1868,7 +2161,7 @@ checklist}\label{d.-reproducibility-checklist}
   every arm
 \item[$\boxtimes$]
   Pass criteria and amendments fixed before the runs they govern
-  (\texttt{tasks/todo.md})
+  (\texttt{PREREGISTRATION.md})
 \item[$\boxtimes$]
   Compute environment: PyTorch 2.8 (A100, training start) and 2.7 (L40S,
   the rest of training and all sampling), CUDA 12.8, Python 3.12

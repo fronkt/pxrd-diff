@@ -39,7 +39,15 @@ METRIC_ALLOWED = {**ALLOWED, "hexagonal": "PR"}
 
 
 def same_lattice(a: Lattice, b: Lattice, ltol: float = 0.02, atol: float = 1.0) -> bool:
-    """True if b is a, possibly in another basis (pymatgen find_mapping, lengths 2 %, angles 1 deg)."""
+    """True if b is a, possibly in another basis (pymatgen find_mapping, lengths 2 %, angles 1 deg).
+
+    JAC R3 (Phase 20) fix: find_mapping alone also accepts a SUB-lattice of a. It searches a's lattice
+    vectors for three with b's lengths and angles and rejects only a singular choice, not one of
+    determinant other than +-1, so a cubic P cell a = 3.12 A "equalled" the 4.41 A / 60 deg primitive
+    cell of the F lattice with a = 6.24 A (twice its volume). Equal lattices have equal volumes, so the
+    volumes must agree first (within 3 x ltol); then any mapping has determinant +-1."""
+    if abs(a.volume / b.volume - 1.0) > 3 * ltol:
+        return False
     return a.find_mapping(b, ltol=ltol, atol=atol) is not None
 
 

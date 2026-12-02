@@ -1,0 +1,26 @@
+[bench] indexing 250 test structures from row 750 (LAMBDA=1.54184 Cu-Ka, system_mode=given)
+  800/250  (575s)
+  850/250  (1117s)
+  900/250  (1424s)
+  950/250  (1868s)
+  1000/250  (2043s)
+
+=== Phase 9.0 indexing benchmark — stratified by crystal system ===
+strict = recovered the conventional cell;  consistent = explains the
+pattern via the conventional cell OR a small-index sub/super-cell.
+
+system            n  strict%  consist%  len_MAE  ang_MAE expl_frac
+------------------------------------------------------------------
+cubic            63    46.0%     50.8%    1.435     0.00      0.95
+tetragonal       42    59.5%     69.0%    1.003     0.00      0.94
+hexagonal        23    69.6%     78.3%    1.093     0.00      0.96
+trigonal         23    47.8%     47.8%    5.466     0.00      0.92
+orthorhombic     48    58.3%     60.4%    1.100     0.00      0.94
+monoclinic       44    18.2%     22.7%    1.771    15.21      0.87
+triclinic         7     0.0%      0.0%      nan      nan       nan
+------------------------------------------------------------------
+OVERALL: indexed 243/250, strict 46.8%, consistent 51.6%, len MAE 1.7042 A (v20 learned head ~1.37 A)
+
+[bench] wrote paper\submissions\JAC-R3\analysis\v1\given_750.json  (2043s total)
+
+GO/NO-GO: classical indexing is viable if solved% materially beats the learned head (len MAE << 1.37 A) on at least the higher-symmetry systems.

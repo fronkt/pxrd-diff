@@ -385,18 +385,28 @@ def volume_correct(lat, n_atoms):
     cell from a denser sub-cell (extinct reflections look identical to absent
     ones). The known composition breaks the tie: a cell cannot pack atoms denser
     than ~9 A^3/atom, so take the smallest integer super-cell that clears that
-    floor. Uses only the atom count — a legitimate pipeline input, not the answer."""
+    floor. Uses only the atom count — a legitimate pipeline input, not the answer.
+
+    JAC R3 (Phase 20, V1): the caller passes the REFERENCE conventional-cell atom
+    count, and the k > 1 branch scales all three lengths by k^(1/3), which is not an
+    integer supercell transformation in general. See volume_correct_k and the
+    `vc_k` / `raw_params` row fields, and paper/submissions/JAC-R3/analysis/."""
+    return volume_correct_k(lat, n_atoms)[0]
+
+
+def volume_correct_k(lat, n_atoms):
+    """volume_correct, also returning the factor k it applied (1 = unchanged)."""
     if n_atoms <= 0:
-        return lat
+        return lat, 1
     V = lat.volume
     for k in (1, 2, 3, 4, 6, 8):
         if k * V / n_atoms >= MIN_VPA:
             if k == 1:
-                return lat
+                return lat, 1
             s = k ** (1.0 / 3.0)
             a, b, c, al, be, ga = lat.parameters
-            return Lattice.from_parameters(a * s, b * s, c * s, al, be, ga)
-    return lat
+            return Lattice.from_parameters(a * s, b * s, c * s, al, be, ga), k
+    return lat, 1
 
 
 def main():
@@ -523,7 +533,8 @@ def main():
             pred_lat, frac, _, pred_branch = best
             pred_system = (metric_system(pred_lat) if args.unknown_rule == "dewolff"
                            else pred_branch)
-            pred_lat = volume_correct(pred_lat, n_conv_atoms)
+            raw_lat = pred_lat
+            pred_lat, vc_k = volume_correct_k(pred_lat, n_conv_atoms)
             cand_records = None
             use_gsas = False
         else:
@@ -549,7 +560,8 @@ def main():
                     frac=round(float(c_frac), 3),
                     vol_ratio=round(float(true_lat.volume / lat_vc.volume), 3),
                 ))
-            pred_lat = volume_correct(cands[0][0], n_conv_atoms)
+            raw_lat = cands[0][0]
+            pred_lat, vc_k = volume_correct_k(cands[0][0], n_conv_atoms)
             frac = cands[0][1]
         else:
             pred_lat, frac = dispatch_index_pattern(peaks, Q_obs, system,
@@ -557,7 +569,8 @@ def main():
             if pred_lat is None:
                 per_system[system].append(None)
                 continue
-            pred_lat = volume_correct(pred_lat, n_conv_atoms)   # 9.0.6 sub-cell fix
+            raw_lat = pred_lat
+            pred_lat, vc_k = volume_correct_k(pred_lat, n_conv_atoms)   # 9.0.6 sub-cell fix
             cand_records = None
         tp, pp = sorted_params(true_lat), sorted_params(pred_lat)
         vr = true_lat.volume / pred_lat.volume          # >1 if pred is a sub-cell
@@ -571,6 +584,9 @@ def main():
                                        == SYSTEM_FAMILY.get(system, system)),
                    indexed_frac=round(frac, 3),
                    pred_params=[round(float(x), 4) for x in pred_lat.parameters],
+                   vc_k=int(vc_k),            # Phase 20 V1: k applied by volume_correct
+                   raw_params=[round(float(x), 4) for x in raw_lat.parameters],
+                   n_conv_atoms=int(n_conv_atoms),
                    len_mae=round(float(np.mean(np.abs(tp[:3] - pp[:3]))), 4),
                    ang_mae=round(float(np.mean(np.abs(tp[3:] - pp[3:]))), 3),
                    vol_err=round(float(abs(pred_lat.volume - true_lat.volume)

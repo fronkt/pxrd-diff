@@ -1,0 +1,52 @@
+p19_learned {'neither': 348, 'same:neither_or_both': 233, 'same:test': 79, 'same:train_only': 39, 'test_and_train': 34, 'test_only': 126, 'train_only': 56}
+p19_null {'neither': 366, 'same:neither_or_both': 224, 'same:test': 57, 'same:train_only': 70, 'test_and_train': 37, 'test_only': 72, 'train_only': 89}
+{
+ "subsets": {
+  "poly": 188,
+  "same": 117,
+  "rest": 812
+ },
+ "match_rate_pct": {
+  "poly": {
+   "p19_learned": 28.4,
+   "p19_null": 19.3,
+   "p19_oracle": 70.0,
+   "p19a6_indexer": 33.2,
+   "p19a6_indexer_unknown": 30.1,
+   "n_structures": 188
+  },
+  "same": {
+   "p19_learned": 22.5,
+   "p19_null": 16.2,
+   "p19_oracle": 65.8,
+   "p19a6_indexer": 25.4,
+   "p19a6_indexer_unknown": 25.4,
+   "n_structures": 117
+  },
+  "rest": {
+   "p19_learned": 43.8,
+   "p19_null": 38.1,
+   "p19_oracle": 82.1,
+   "p19a6_indexer": 43.3,
+   "p19a6_indexer_unknown": 39.4,
+   "n_structures": 812
+  }
+ },
+ "mcnemar_learned_vs_null": {
+  "poly": {
+   "learned_only": 93,
+   "null_only": 42,
+   "p_exact": 1.3469767191590388e-05
+  },
+  "same": {
+   "learned_only": 50,
+   "null_only": 28,
+   "p_exact": 0.016853089894602595
+  },
+  "rest": {
+   "learned_only": 343,
+   "null_only": 204,
+   "p_exact": 3.00046556553615e-09
+  }
+ }
+}

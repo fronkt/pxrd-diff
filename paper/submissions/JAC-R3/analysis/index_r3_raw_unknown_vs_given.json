@@ -1,0 +1,8 @@
+{
+ "strict_given": 495,
+ "strict_unknown": 440,
+ "unknown_gains": 11,
+ "unknown_losses": 66,
+ "mcnemar_p": 1.0539880077661144e-10,
+ "n_either": 506
+}

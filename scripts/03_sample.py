@@ -43,6 +43,7 @@ from pxrd_diff.eval import (                                          # noqa: E4
     SampleMetrics,
     aggregate,
     evaluate_one,
+    metric_tensor_positive_definite,
     rwp,
 )
 from pxrd_diff.model.aux_head import AuxLatHead                       # noqa: E402
@@ -75,7 +76,9 @@ def is_valid_lattice(lp: np.ndarray) -> bool:
         return False
     if any(x < 10 or x > 170 for x in [al, be, ga]):
         return False
-    return True
+    # JAC R3 (M1): angles that are each in range can still be mutually impossible;
+    # pymatgen would silently flatten such a cell. Phase 19 outputs: 0 / 14,883 affected.
+    return metric_tensor_positive_definite(lp)
 
 
 def tensor_to_structure(frac_coords: torch.Tensor, atom_types: torch.Tensor,

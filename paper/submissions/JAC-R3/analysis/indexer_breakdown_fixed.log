@@ -1,0 +1,30 @@
+group         mats        p19_indexer p19_indexer_unknow         p19_oracle        p19_learned           p19_null v30_indexer (Phase
+k=1            326               66.2               60.9               82.6               39.7               28.5               49.6
+k=2            142                0.2                0.2               82.2               32.2               28.2                0.0
+k=3             46                0.0                0.0               86.2               52.2               49.3                0.0
+k=4            106                0.0                0.0               96.9               89.9               73.6                0.0
+other          341                2.7                2.7               74.9               32.9               31.6                1.5
+not indexed     39                0.0                3.4               37.6                6.0               11.1                0.0
+stored MP-20 cell is primitive: 994 / 1000
+k by true centring: {'A': {'k=2': 12, 'other': 7, 'k=1': 1}, 'C': {'other': 94, 'k=2': 38, 'k=1': 5, 'k=4': 2, 'k=3': 1}, 'F': {'k=3': 19, 'other': 70, 'k=4': 95, 'k=2': 17, 'k=1': 6}, 'I': {'k=2': 68, 'k=4': 7, 'other': 46, 'k=1': 20, 'k=3': 2}, 'P': {'other': 83, 'k=1': 293, 'not indexed': 39, 'k=2': 6, 'k=3': 2, 'k=4': 2}, 'R': {'k=3': 22, 'other': 41, 'k=2': 1, 'k=1': 1}}
+fix check: {
+ "given_system": {
+  "as_run_cell_correct": 265,
+  "fixed_cell_correct": 487,
+  "n_candidates=1": 784,
+  "n_candidates=2": 21,
+  "n_candidates=3": 80,
+  "n_candidates=4": 76,
+  "not_indexed": 39,
+  "upper_bound_any_centring": 488
+ },
+ "unknown_system": {
+  "as_run_cell_correct": 248,
+  "fixed_cell_correct": 444,
+  "n_candidates=1": 777,
+  "n_candidates=2": 38,
+  "n_candidates=3": 113,
+  "n_candidates=4": 72,
+  "upper_bound_any_centring": 445
+ }
+}

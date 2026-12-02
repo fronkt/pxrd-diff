@@ -40,6 +40,25 @@ DEFAULT_RMSD_THRESHOLD = 0.1   # Angstrom; tunable in ablations.
 STRUCTUREMATCH_TIMEOUT_S = 30
 
 
+# ---------- Lattice validity ----------------------------------------------------------
+
+def metric_tensor_positive_definite(lp, tol: float = 1e-6) -> bool:
+    """True if (a, b, c, alpha, beta, gamma) [Angstrom, degrees] describe a real cell.
+
+    The metric tensor G (G_ij = a_i . a_j) is positive definite iff the lengths are
+    positive, every angle lies strictly between 0 and 180 degrees, and
+    det G / (abc)^2 = 1 - cos^2 a - cos^2 b - cos^2 g + 2 cos a cos b cos g > 0.
+    Angles that each lie in range can still fail the last condition (e.g. 120/120/120
+    is flat; 30/30/100 is impossible); pymatgen's Lattice.from_parameters then caps
+    an intermediate cosine and silently returns a flattened cell instead of raising.
+    JAC R3 (Phase 20, M1)."""
+    a, b, c, al, be, ga = (float(x) for x in lp)
+    if min(a, b, c) <= 0.0 or not all(0.0 < x < 180.0 for x in (al, be, ga)):
+        return False
+    ca, cb, cg = (np.cos(np.radians(x)) for x in (al, be, ga))
+    return bool(1.0 - ca * ca - cb * cb - cg * cg + 2.0 * ca * cb * cg > tol)
+
+
 # ---------- Structure-domain metrics ------------------------------------------------
 
 def space_group_number(struct: Structure, symprec: float = 0.1) -> int:

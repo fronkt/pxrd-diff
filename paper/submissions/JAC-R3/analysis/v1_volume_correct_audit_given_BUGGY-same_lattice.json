@@ -1,0 +1,31 @@
+{
+ "given": {
+  "rows_rerun": 961,
+  "rows_stored": 961,
+  "pred_params_mismatch": 0,
+  "mismatch_examples": [],
+  "rows_missing_in_rerun": 0,
+  "vc_k_counts": {
+   "1": 708,
+   "2": 121,
+   "3": 72,
+   "4": 24,
+   "6": 25,
+   "8": 11
+  },
+  "strict_published_pct": 48.8,
+  "strict_published_with_k_gt1": 1,
+  "strict_raw_cell_pct": 49.5,
+  "len_mae_published": 1.4484,
+  "len_mae_raw": 1.7357,
+  "a6_rows_candidates_changed_by_raw_cell": 244,
+  "a6_rows_changed_with_k_gt1": 244,
+  "a6_candidate_equals_stored_published_recount": 509,
+  "a6_candidate_equals_stored_from_raw": 661,
+  "a6_arm_matches_total": 1241,
+  "a6_arm_matches_in_changed_rows": 37,
+  "a6_rate_published_pct": 41.4,
+  "a6_rate_if_all_changed_lost_pct": 40.1,
+  "decision": "keep (bound < 54)"
+ }
+}
