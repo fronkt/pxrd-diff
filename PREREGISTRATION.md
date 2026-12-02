@@ -3,32 +3,43 @@
 From the redesign of October 2026 onwards, each stage of the work in the paper had its pass criteria and
 the action on failure committed to this repository before the runs they govern. Amendments were
 committed the same way, also before the runs they govern. The registrations were written in the
-project's working log (`tasks/todo.md`), which is no longer part of the current tree. Each one was
-added in a single commit that adds one block to that log and changes nothing else in it, so the commit
-is the registration exactly as written:
+project's working log. Each one was added by a single commit that changed one contiguous part of the
+log: it added the registration block and, for amendments A1 to A4, also updated the one checklist line
+of the same section that names where the run would go.
 
-    git show <commit> -- tasks/todo.md
+**History rewrite (2 December 2026).** The working log and the author's other working notes were then
+removed from the whole history of this repository. Code, results, run logs, records, authors, dates and
+commit messages were not changed. Each registration block was kept verbatim as a file in
+[`preregistration/`](preregistration/), added in the rewritten version of the commit that registered it,
+with that commit's original date. One redaction: an account name in amendment A4 is replaced by
+"[account name removed]". Every commit identifier changed; [`preregistration/commit-map.txt`](preregistration/commit-map.txt)
+lists the old and new identifiers.
 
-or the commit page, `https://github.com/fronkt/pxrd-diff/commit/<commit>`. The log as it stood at
-the second revision (commit `e680f26`) is also in the source archive of the Zenodo record
-[10.5281/zenodo.24665518](https://doi.org/10.5281/zenodo.24665518).
+The original history, with the original commits and identifiers, is archived with restricted access at
+Zenodo, [10.5281/zenodo.24734335](https://doi.org/10.5281/zenodo.24734335), available on request to
+editors, referees and anyone checking the registrations. With it, each registration can be checked as
 
-The one-line descriptions below were written on 2026-12-01 as an index. Where they differ from the
-commit, the commit is the record. Times are commit times in UTC.
+    git show <original commit> -- tasks/todo.md
 
-| Commit time (UTC) | Commit | Registration |
-|---|---|---|
-| 2026-10-22 14:07 | [`b65839e`](https://github.com/fronkt/pxrd-diff/commit/b65839e6c6ade57625fb36e4ae4c0943d78d6324) | Phase 18, the redesign: periodic model design and gates G0 (unit tests), G1 (CPU overfit), G2 (10k-step GPU check), G3 (null-pattern anchor against DiffCSP) and G4 (paper arms) |
-| 2026-11-02 14:54 | [`d94d316`](https://github.com/fronkt/pxrd-diff/commit/d94d316c42a9f20bba2ab6ddd06f7a3e8af6d91e) | Recorded deviation: G1 missed its bar (0.834 against < 0.5); work continued with G3 as the deciding check (paper, Section 3.7) |
-| 2026-11-25 16:48 | [`75befe3`](https://github.com/fronkt/pxrd-diff/commit/75befe33c26677e4f9a1cc2402e768a68c2c7f73) | Phase 19, the retrain: Niggli-reduced cells, training mix, width rule, G3 bar (null pattern, DiffCSP matcher, at least 45 %; below it, stop), G4 protocol |
-| 2026-11-26 00:57 | [`f0ed322`](https://github.com/fronkt/pxrd-diff/commit/f0ed322369d17ba95f247c8ecfbacd94f300d652) | Amendment A1: compute on Anvil, width rule applied to its GPU, training in resumable slices |
-| 2026-11-26 06:40 | [`ebaca73`](https://github.com/fronkt/pxrd-diff/commit/ebaca73b439f33db213ad74b7e53db95a1816101) | Amendment A2 (scheduling only): training as one array of identical workers |
-| 2026-11-26 16:28 | [`76d67c8`](https://github.com/fronkt/pxrd-diff/commit/76d67c878ae21c31a5f56a22e60372b597fe0133) | Amendment A3 (memory only): gradient accumulation over micro-batches, the same step up to rounding |
-| 2026-11-27 05:46 | [`56ab1b7`](https://github.com/fronkt/pxrd-diff/commit/56ab1b70c3ab236e56e91325a12de8e0738173fa) | Amendment A4 (venue only): the rest of training, G3 and G4 on cloud L40S GPUs |
-| 2026-11-28 06:55 | [`ff9adfc`](https://github.com/fronkt/pxrd-diff/commit/ff9adfc3d97f925e958a48e2a134e783e38f3119) | Amendment A5: G4 runs on the Phase 19 checkpoint although G3 missed its bar (0.412 against 0.45); G4 protocol unchanged |
-| 2026-11-29 09:34 | [`fbc7097`](https://github.com/fronkt/pxrd-diff/commit/fbc70979d1960a3e561404b6a57c68bdafb0da36) | Amendment A6: the indexer arms rerun with primitive candidate cells (fix of the centring defect), registered before launch |
-| 2026-11-29 19:37 | [`3aba642`](https://github.com/fronkt/pxrd-diff/commit/3aba642813440622e493cc7be71fb99cfd34ac26) | A6 results, with a correction to the A6 registration text: A6 uses the given atom count to choose the centring and does not estimate Z<sub>f</sub> |
-| 2026-12-01 22:44 | [`6d8085f`](https://github.com/fronkt/pxrd-diff/commit/6d8085fca6d6f315b20fcaafa9eed90537885a1c) | Phase 20, the third review round: CPU analyses V1 (sub-cell correction), P1 (polymorphs), H1 (Miller range and grid) and M1 (metric-tensor check), with their decision rules |
+The source archive of the Zenodo record [10.5281/zenodo.24665518](https://doi.org/10.5281/zenodo.24665518)
+(second revision, published 30 November 2026) also holds the log as it stood then.
 
-The earlier phases (the superseded model of the paper's Appendix B) were logged in the same file and
-remain in the repository history.
+The one-line descriptions below were written on 2 December 2026 as an index; the files are the record.
+Dates are commit dates in UTC.
+
+| Date (UTC) | Commit (rewritten / original) | File | Registration |
+|---|---|---|---|
+| 2026-10-22 14:07 | [`f36e0ff`](https://github.com/fronkt/pxrd-diff/commit/f36e0ff) / `b65839e` | [phase18_redesign_gates](preregistration/2026-10-22_phase18_redesign_gates.md) | Phase 18, the redesign: periodic model design and gates G0 (unit tests), G1 (CPU overfit), G2 (10k-step GPU check), G3 (null-pattern anchor against DiffCSP) and G4 (paper arms) |
+| 2026-11-02 14:54 | [`fca6e1f`](https://github.com/fronkt/pxrd-diff/commit/fca6e1f) / `d94d316` | [phase18_G1_deviation](preregistration/2026-11-02_phase18_G1_deviation.md) | Recorded deviation: G1 missed its bar (0.834 against < 0.5); work continued with G3 as the deciding check (paper, Section 3.7) |
+| 2026-11-25 16:48 | [`3cea9e8`](https://github.com/fronkt/pxrd-diff/commit/3cea9e8) / `75befe3` | [phase19_specification](preregistration/2026-11-25_phase19_specification.md) | Phase 19, the retrain: Niggli-reduced cells, training mix, width rule, G3 bar (null pattern, DiffCSP matcher, at least 45 %; below it, stop), G4 protocol |
+| 2026-11-26 00:57 | [`b2d77cb`](https://github.com/fronkt/pxrd-diff/commit/b2d77cb) / `f0ed322` | [phase19_amendment_A1](preregistration/2026-11-26_phase19_amendment_A1.md) | Amendment A1: compute on Anvil, width rule applied to its GPU, training in resumable slices |
+| 2026-11-26 06:40 | [`bb5bc46`](https://github.com/fronkt/pxrd-diff/commit/bb5bc46) / `ebaca73` | [phase19_amendment_A2](preregistration/2026-11-26_phase19_amendment_A2.md) | Amendment A2 (scheduling only): training as one array of identical workers |
+| 2026-11-26 16:28 | [`04e393d`](https://github.com/fronkt/pxrd-diff/commit/04e393d) / `76d67c8` | [phase19_amendment_A3](preregistration/2026-11-26_phase19_amendment_A3.md) | Amendment A3 (memory only): gradient accumulation over micro-batches, the same step up to rounding |
+| 2026-11-27 05:46 | [`7029a06`](https://github.com/fronkt/pxrd-diff/commit/7029a06) / `56ab1b7` | [phase19_amendment_A4](preregistration/2026-11-27_phase19_amendment_A4.md) | Amendment A4 (venue only): the rest of training, G3 and G4 on cloud L40S GPUs |
+| 2026-11-28 06:55 | [`a74f02b`](https://github.com/fronkt/pxrd-diff/commit/a74f02b) / `ff9adfc` | [phase19_amendment_A5](preregistration/2026-11-28_phase19_amendment_A5.md) | Amendment A5: G4 runs on the Phase 19 checkpoint although G3 missed its bar (0.412 against 0.45); G4 protocol unchanged |
+| 2026-11-29 09:34 | [`9eb5d25`](https://github.com/fronkt/pxrd-diff/commit/9eb5d25) / `fbc7097` | [phase19_amendment_A6](preregistration/2026-11-29_phase19_amendment_A6.md) | Amendment A6: the indexer arms rerun with primitive candidate cells (fix of the centring defect), registered before launch |
+| 2026-11-29 19:37 | [`06c423c`](https://github.com/fronkt/pxrd-diff/commit/06c423c) / `3aba642` | [phase19_A6_results_and_correction](preregistration/2026-11-29_phase19_A6_results_and_correction.md) | A6 results, with a correction to the A6 registration text: A6 uses the given atom count to choose the centring and does not estimate Z<sub>f</sub> |
+| 2026-12-01 22:44 | [`684d3e3`](https://github.com/fronkt/pxrd-diff/commit/684d3e3) / `6d8085f` | [phase20_r3_analyses](preregistration/2026-12-01_phase20_r3_analyses.md) | Phase 20, the third review round: CPU analyses V1 (sub-cell correction), P1 (polymorphs), H1 (Miller range and grid) and M1 (metric-tensor check), with their decision rules |
+
+The earlier phases (the superseded model of the paper's Appendix B) were logged in the same file; that
+log is in the archived original history.
