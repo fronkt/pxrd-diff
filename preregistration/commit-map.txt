@@ -6,6 +6,8 @@
 # added, verbatim, as a file in preregistration/ in the commit that registered it (see PREREGISTRATION.md).
 # Every commit identifier changed. Commits that changed only the working notes no longer exist ("removed").
 # The original history is archived with restricted access at Zenodo, 10.5281/zenodo.24734335.
+# Run records (status files, box logs, structure files) and a few code comments were left unchanged and still
+# carry the original identifier of the code they ran or cite; look those up in this file.
 # (The message of the commit that first removed the notes from the tree says the history was unchanged; that was
 # true when it was written, before this rewrite.)
 #
